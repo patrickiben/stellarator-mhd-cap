@@ -1,0 +1,1155 @@
+\documentclass[12pt,reqno]{amsart}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{microtype}
+\usepackage{amsaddr}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=teal!70!black,urlcolor=blue!65!black]{hyperref}
+\usepackage{aliascnt}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{Definition}
+\aliascntresetthe{definition}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{appendix}{Appendix}{Appendices}
+\newcommand{\creflastconjunction}{, and\nobreakspace}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\B}{\mathbf{B}}
+\newcommand{\n}{\mathbf{n}}
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\ellone}[1]{\dot{\ell}^1_{#1}}
+\newcommand{\wtame}{w_{\mathrm{tame}}}
+\newcommand{\kap}{\kappa_{\mathrm{tor}}}
+\newcommand{\Reff}{R_{\mathrm{eff}}}
+\newcommand{\Nfp}{N_{\mathrm{fp}}}
+\newcommand{\ktot}{k_{\mathrm{tot}}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\title[Explicit Three-Dimensional Sharp-Boundary MHD Equilibria]{Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria}
+
+\author{Patrick Iben}
+\makeatletter\gdef\shortauthors{PATRICK IBEN}\makeatother
+\address{Independent Researcher, Saint Petersburg, Florida, United States}
+\email{patrickiben@gmail.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-2443-7973}{0009-0005-2443-7973}.}
+\date{December 8, 2026}
+\subjclass[2020]{35R35, 76W05, 65G20, 35Q35, 35J05}
+\keywords{magnetohydrodynamic equilibria, sharp-boundary free-boundary problems, stellarator symmetry, computer-assisted proofs, Newton--Kantorovich theorem, Dirichlet-to-Neumann operators, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+In sharp-boundary vacuum magnetohydrodynamics (MHD) with fixed magnetic circulations, net toroidal surface current, and prescribed two-helicity conducting outer walls around reference radius $r_2 = 2$, the free-boundary equilibrium problem seeks a genuinely three-dimensional, zero-mean, stellarator-symmetric plasma--vacuum interface $R = r_1 e^{\eta(\theta,\phi)}$ ($r_1 = 1$, without continuous symmetry) and harmonic potentials $\Phi_\pm$ with strictly positive pressure jump $\Delta p$. Because transverse magnetic shear across the current sheet makes the flat-interface linearization invertible without small divisors, qualitative small-amplitude existence follows from the implicit function theorem; the analytical problem addressed here is constructive certification at specified perturbative shaping amplitudes with explicit continuum error balls in an energy-adapted Wiener--Sobolev norm $\|\cdot\|_E$. Extending qualitative perturbation theory to explicit quantitative bounds, we proved existence and local uniqueness around explicit finite cosine-Fourier witnesses in straight solid-core geometry at $\epsilon = 10^{-4}$ and $2 \times 10^{-4}$ (maximum outward wall displacements $r_2(e^{2\epsilon}-1) \approx 4.0004 \times 10^{-4}$ and $8.0016 \times 10^{-4}$) and in a weakly curved Euclidean $\R^3$ conducting-shell sector at $R_0/r_1 = 10{,}000$, $\kap = 10^{-4}$, $\Nfp = 5{,}000$, inner torus $R = 1/2$, and $\epsilon = 10^{-4}$. We also certify positive global coercivity floors for the straight-cylinder ($\kap = 0$) linearized flat-interface reference symbol at four parameter configurations (not nonlinear compact-torus existence or dynamical stability). The proof combines a log-radial Piola pull-back, Riccati and Sturm Dirichlet-to-Neumann (DtN) comparison barriers, harmonic-extension and weighted Bochner trace inequalities, and a three-tier Newton--Kantorovich contraction on $\Z^2 \setminus \{(0,0)\}$. Continuum partial differential equation (PDE) residuals, Bessel sweeps, Bochner constants, and remainders were certified without point sampling in 192-bit Multiple Precision Floating-Point Reliable (MPFR) interval arithmetic and float-free 256-bit dyadic Python, discharging 31 rational and ball-guard interface hypotheses consumed by a zero-Mathlib, zero-\texttt{sorry} Lean 4 formalization of the polynomial algebraic identities and Banach contraction.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main theorems}\label{sec:intro}
+
+The existence of smooth three-dimensional toroidal MHD equilibria without continuous symmetry is a classical problem in nonlinear mathematical physics and plasma confinement. Grad~\cite{Grad1967} highlighted the obstruction posed by dense rational surfaces and resonant Pfirsch--Schl{\"u}ter currents in smooth pressure profiles, while Lortz~\cite{Lortz1970} established existence for configurations without rotational transform under reflection symmetries. To avoid dense bulk small-divisor resonances while retaining a non-zero pressure jump, Bruno and Laurence~\cite{BrunoLaurence1996} formulated the sharp-boundary (stepped-pressure) free-boundary problem consisting of nested force-free or vacuum regions separated by invariant magnetic flux surfaces carrying tangential current sheets, proving existence via Kolmogorov--Arnold--Moser (KAM) surface estimates under Diophantine rotational transforms when both sides carry general tangential magnetic fields. Stepped-pressure interfaces also underlie classical sharp-boundary hydromagnetic energy-principle analysis~\cite{KruskalSchwarzschild1954,BernsteinFriemanKruskalKulsrud1958} as well as multi-region relaxed magnetohydrodynamic (MRxMHD) theory~\cite{Dewar2008} and the Stepped-Pressure Equilibrium Code (SPEC)~\cite{Hudson2012}, where numerical studies have shown that stepped-pressure equilibrium existence can break down at large boundary shaping or pressure jump~\cite{Qu2021}. More recently, Constantin, Drivas, and Ginsberg~\cite{ConstantinDrivasGinsberg2022} analyzed flexibility and rigidity of free-boundary MHD equilibria, and Enciso, Luque, and Peralta-Salas~\cite{EncisoLuquePeraltaSalas2025} established non-constant pressure MHD equilibria in nondegenerate toroidal domains.
+
+In the vacuum stepped-pressure regime studied in this paper, the inner plasma region carries a purely axial/toroidal background field ($B_{\theta,-} = 0$, $B_{z,-} > 0$) while the exterior vacuum region carries both poloidal and axial/toroidal circulations ($B_{\theta,+} > 0$, $B_{z,+} > 0$), supported by a net toroidal surface current sheet on the interface. As a fundamental structural consequence, transverse magnetic shear across the interface removes surface small divisors completely: on a fixed axial or single-field-period domain short enough to exclude long-wavelength external kink subharmonics~\cite{KruskalSchwarzschild1954}, the flat-interface linearized pressure-balance operator is a bounded linear isomorphism between weighted Wiener--Sobolev spaces (\Cref{thm:coercivity}). Qualitative existence and local uniqueness for an unspecified sufficiently small wall-shaping amplitude $\epsilon < \epsilon_0$ therefore follow directly from the standard Banach-space implicit function theorem (IFT) without KAM estimates.
+
+What the qualitative IFT does not provide are explicit non-asymptotic constants: a concrete shaping amplitude $\epsilon$ at which contraction holds, an explicit continuum error radius around a constructible profile, or certified separation of individual three-dimensional Fourier harmonics from zero. Indeed, applying a quantitative Banach contraction centered directly at the unperturbed circular interface $\tilde{\eta} = 0$ (\Cref{tab:track1}) closes only up to $\epsilon = 2.5 \times 10^{-8}$, with a contraction ball radius $r_E \approx 2.99 \times 10^{-7} > \epsilon$ too coarse to distinguish any non-trivial harmonic from zero. Modern computer-assisted proof (CAP) methods for elliptic PDEs~\cite{NakaoPlumWatanabe2019,vandenBergLessard2015} bridge this quantitative gap by centering a preconditioned Newton--Kantorovich contraction on an explicit high-order approximate solution, provided every coordinate singularity, infinite Fourier tail, and trace constant admits a rigorous continuum enclosure without discrete-collocation heuristics; our verification architecture adapts the public multi-track verification-kit architecture of~\cite{Iben2026} to three tracks combining float-free rational/dyadic Python, outward-rounded C11/MPFR interval certification, and zero-Mathlib Lean 4 formalization.
+
+In this paper we construct and certify explicit three-dimensional stellarator-symmetric sharp-boundary vacuum ($\mu_{\mathrm{Bel}} = 0$, $\nabla \times \B_\pm = 0$) MHD equilibria with net surface current inside two-helicity conducting walls, both in straight periodic solid-core cylinders at $\epsilon \in \{10^{-4}, 2 \times 10^{-4}\}$ and in a weakly curved Euclidean $\R^3$ toroidal shell sector ($R_0/r_1 = 10{,}000$, $\Nfp = 5{,}000$) at $\epsilon = 10^{-4}$. Physically, $\epsilon \le 2 \times 10^{-4}$ ($0.02\%$ to $0.04\%$ wall modulation) remains well inside the small-amplitude perturbative regime (far below the large-shaping SPEC breakdown regime of~\cite{Qu2021}, and distinct from currentless stellarators whose rotational transform arises at $O(\epsilon^2)$ from boundary shaping alone). Mathematically, however, centering the three-tier contraction on explicit finite Fourier--Chebyshev witnesses increases the certified wall amplitude by a factor of $8{,}000$ over the flat-center quantitative IFT baseline while shrinking the continuum error radius to $r_E \sim 10^{-11}$ to $10^{-9}$, certifying strictly positive pressure jumps and strictly non-vanishing primary helical, Shafranov, and curvature--helicity sideband harmonics via a reusable log-radial Piola, Riccati--Sturm, and weighted-Bochner framework.
+
+\subsection{Governing free-boundary vacuum MRxMHD system}
+
+Let $\T := \R/(2\pi\Z)$, and fix unperturbed interface radius $r_1 = 1$, outer wall radius $r_2 = 2$ (so $S := \ln(r_2/r_1) = \ln 2$), inner core reference radius $r_0 = 1/2$, and effective toroidal radius scale $\Reff = 2$ (corresponding to axial or single-field-period length $2\pi\Reff$). For toroidal curvature $\kap := 1/R_0 \ge 0$ with major radius $R_0 = \Nfp \Reff$ and number of field periods $\Nfp \in \N$ when $\kap > 0$, consider the Euclidean toroidal coordinates $(R, \theta, \phi) \in (0, R_0) \times \T \times (\R / 2\pi\Nfp\Z)$ embedded in $\R^3$ by
+\begin{equation}\label{eq:torus-embed}
+\X(R, \theta, \phi) = \bigl((R_0 + R\cos\theta)\cos(\phi/\Nfp),\; (R_0 + R\cos\theta)\sin(\phi/\Nfp),\; R\sin\theta\bigr),
+\end{equation}
+where $\varphi_{\mathrm{tor}} := \phi/\Nfp \in \T$ is the physical azimuthal angle and we restrict throughout to the $\Nfp$-periodic sector in which $\eta$ and $u_\pm$ have period $2\pi$ in $\phi$ (so $(\theta,\phi) \in \T^2$ parameterizes one field period), with Euclidean line element
+\begin{equation}\label{eq:metric}
+ds_{\R^3}^2 = dR^2 + R^2\,d\theta^2 + \Reff^2\,\rho(R,\theta)^2\,d\phi^2,
+\qquad
+\rho(R,\theta) := 1 + \kap R \cos\theta.
+\end{equation}
+The straight periodic cylinder corresponds to $\kap = 0$ ($\rho \equiv 1$, $z = \Reff\phi \in [0, 2\pi\Reff)$). We prescribe a genuinely three-dimensional, two-helicity conducting outer wall $\Gamma_w$:
+\begin{equation}\label{eq:wall}
+R_{\mathrm{wall}}(\theta, \phi) = r_2 \exp\bigl(w(\theta,\phi)\bigr),
+\qquad
+w(\theta,\phi) := \epsilon_1 \cos(2\theta + \phi) + \epsilon_2 \cos(-3\theta + 2\phi).
+\end{equation}
+Because $\det\begin{psmallmatrix} 2 & 1 \\ -3 & 2 \end{psmallmatrix} = 7 \neq 0$, the wall breaks both axisymmetry and every single-helicity symmetry.
+
+We seek a zero-mean stellarator-symmetric (even cosine) free interface $\Gamma_\eta = \{R = r_1 e^{\eta(\theta,\phi)}\}$,
+\begin{equation}\label{eq:eta-fourier}
+\eta(\theta, \phi) = \sum_{(m,n) \in \Lambda_+} \hat{\eta}_{m,n} \cos(m\theta + n\phi),
+\end{equation}
+where $\Lambda_+ := \{(m,n) \in \Z^2 : n > 0 \text{ or } (n = 0 \text{ and } m > 0)\}$ is the canonical half-lattice, together with odd-sine vacuum magnetic potentials $u_\pm$ defining $\B_\pm = \nabla \Phi_\pm$:
+\begin{equation}\label{eq:potentials}
+\Phi_+ = B_{\theta,+}\theta + B_{z,+}\Reff\phi + u_+,
+\qquad
+\Phi_- = B_{z,-}\Reff\phi + u_-,
+\end{equation}
+where $B_{\theta,+}$ denotes the unperturbed poloidal magnetic field strength at $R = r_1$ (corresponding to poloidal circulation $r_1 B_{\theta,+}$, which equals $B_{\theta,+}$ at the fixed reference radius $r_1 = 1$, so the general form $\Phi_+ = r_1 B_{\theta,+}\theta + B_{z,+}\Reff\phi + u_+$ reduces to \eqref{eq:potentials}; because $B_{\theta,+} > 0$ and $B_{\theta,-} = 0$, $\Gamma_\eta$ carries a net toroidal surface current sheet $I_{\mathrm{tor}} = 2\pi r_1 B_{\theta,+}$), with fixed background parameters $(B_{\theta,+}, B_{z,+}, B_{\theta,-}, B_{z,-}) = (1/2, 2, 0, 2)$. Let $\Omega_+(\eta) := \{r_1 e^{\eta(\theta,\phi)} < R < r_2 e^{w(\theta,\phi)}\}$ denote the outer annular region, let $\Omega_-(\eta) := \{0 \le R < r_1 e^{\eta(\theta,\phi)}\}$ in the straight solid-core setting ($\kap = 0$, with regularity at $R = 0$, equivalently the exact solid-cylinder Bessel DtN condition on the auxiliary surface $R = r_0 = 1/2$) or $\Omega_-(\eta) := \{r_0 < R < r_1 e^{\eta(\theta,\phi)}\}$ in the curved toroidal shell setting ($\kap > 0$, bounded internally by the conducting circular inner torus $\Gamma_{\mathrm{core}} = \{R = 1/2\}$), and let $\n$, $\n_w$, and $\n_{\mathrm{core}}$ denote unit normals to $\Gamma_\eta$, $\Gamma_w$, and $\Gamma_{\mathrm{core}}$. The governing free-boundary system is
+\begin{align}
+\Delta_{\R^3}\Phi_+ &= 0 \quad \text{in } \Omega_+(\eta), &
+\Delta_{\R^3}\Phi_- &= 0 \quad \text{in } \Omega_-(\eta), \label{eq:pde-bulk}\\
+\B_\pm \cdot \n &= 0 \quad \text{on } \Gamma_\eta, &
+\B_+ \cdot \n_w &= 0 \quad \text{on } \Gamma_w, \label{eq:pde-bc}\\
+\frac{1}{2}\bigl(|\B_+|^2 - |\B_-|^2\bigr)\Big|_{\Gamma_\eta} &= \Delta p = \text{const} > 0, \label{eq:pde-pressure}
+\end{align}
+supplemented in the curved toroidal shell setting ($\kap > 0$) by $\B_- \cdot \n_{\mathrm{core}} = 0$ on $\Gamma_{\mathrm{core}}$.
+
+\subsection{Main theorems}
+
+Let $E := (\ellone{3/2,\mathrm{even}}(\Z^2), \|\cdot\|_E)$ denote the Banach space of zero-mean even-cosine interface profiles equipped with the energy-adapted Wiener--Sobolev norm $\|\cdot\|_E$ defined in \eqref{eq:Enorm} (\Cref{sec:spaces}, which also introduces the bulk potential Bochner space $B_0$). In \Cref{thm:straight,thm:curved} (whose three certified runs were labeled \texttt{Theorem 1a}, \texttt{Theorem 1b}, and \texttt{Theorem 2} in the code and certificate logs), each equilibrium interface $\eta^* = \tilde{\eta} + v^*$ was certified around an explicit finite cosine-Fourier approximate interface $\tilde{\eta}$ printed verbatim in \Cref{app:witnesses} (\Cref{tab:app-witness}; accompanied in the locked archive by bulk Chebyshev--Fourier coordinate and potential witnesses $\tilde{h}_\pm, \tilde{u}_\pm$) inside both a Track 2 MPFR contraction ball $\|v\|_E \le r_E$ (independently cross-certified in float-free 256-bit dyadic Python in Track 1B) and a rational sub-ball $\|v\|_E \le r_{\mathrm{lean}} < r_E$ verified in Track 3 Lean 4 (\Cref{sec:contraction,sec:results}).
+
+\begin{theorem}[Straight Solid-Core Three-Dimensional Equilibria]\label{thm:straight}
+Let $\kap = 0$, $r_1 = 1$, $r_2 = 2$, $\Reff = 2$ (axial period $2\pi\Reff$), $(B_{\theta,+}, B_{z,+}, B_{z,-}) = (1/2, 2, 2)$, and consider the two-helicity wall \eqref{eq:wall} with $\epsilon_1 = \epsilon_2 = \epsilon$:
+\begin{enumerate}
+\item[(a)] For $\epsilon = 10^{-4}$ (first-order per-harmonic radial wall amplitude $r_2 \epsilon = 2 \times 10^{-4}$, maximum outward radial displacement $r_2(e^{2\epsilon}-1) \approx 4.0004 \times 10^{-4}$), let $\tilde{\eta} = \tilde{\eta}^{(1\mathrm{a})}$ denote the explicit 12-mode rational cosine polynomial in \Cref{tab:app-witness} (\texttt{scratch/\allowbreak witness\_\allowbreak straight\_\allowbreak 1e4.txt}, Secure Hash Algorithm 256-bit (SHA-256) prefix \texttt{879031b2\allowbreak 7b40a949}), with leading harmonics $q_{2,1}^{(1\mathrm{a})} = 9.59493107337364972 \times 10^{-5}$ and $q_{-3,2}^{(1\mathrm{a})} = 1.74439240256224686 \times 10^{-5}$ and 10-mode remainder $\|\tilde{\eta}^{(1\mathrm{a})} - q_{2,1}^{(1\mathrm{a})}\cos(2\theta+\phi) - q_{-3,2}^{(1\mathrm{a})}\cos(-3\theta+2\phi)\|_{3/2} \le 1.21 \times 10^{-7}$. There exists a unique zero-mean stellarator-symmetric, $2\pi\Reff$-periodic continuum solution $\eta^* = \tilde{\eta}^{(1\mathrm{a})} + v^* \in C^{1,1/2}(\T^2)$ of \eqref{eq:pde-bulk}--\eqref{eq:pde-pressure} in the closed ball $\|v^*\|_E \le r_{\mathrm{lean}} = 2 \times 10^{-11}$ (and identically in $\|v^*\|_E \le r_E$ with $r_E \le 2.1108 \times 10^{-11}$), satisfying $|\hat{\eta}^*_{2,1} - q_{2,1}^{(1\mathrm{a})}| \le 5.125 \times 10^{-12}$, $|\hat{\eta}^*_{-3,2} - q_{-3,2}^{(1\mathrm{a})}| \le 9.326 \times 10^{-12}$, and
+\[
+\Delta p(\eta^*) \ge 0.124999 > 0, \qquad
+|\hat{\eta}^*_{2,1}| \ge 9.59493 \times 10^{-5} > 0, \qquad
+|\hat{\eta}^*_{-3,2}| \ge 1.74439 \times 10^{-5} > 0.
+\]
+\item[(b)] For $\epsilon = 2 \times 10^{-4}$ (first-order per-harmonic radial wall amplitude $r_2 \epsilon = 4 \times 10^{-4}$, maximum outward radial displacement $r_2(e^{2\epsilon}-1) \approx 8.0016 \times 10^{-4}$), let $\tilde{\eta} = \tilde{\eta}^{(1\mathrm{b})}$ denote the explicit 12-mode rational cosine polynomial in \Cref{tab:app-witness} (\texttt{scratch/\allowbreak witness\_\allowbreak straight\_\allowbreak 2e4.txt}, \mbox{SHA-256} prefix \texttt{bd54d0eb\allowbreak e5630328}), with leading harmonics $q_{2,1}^{(1\mathrm{b})} = 1.91898627822630768 \times 10^{-4}$ and $q_{-3,2}^{(1\mathrm{b})} = 3.48878570878185439 \times 10^{-5}$ and 10-mode remainder $\|\tilde{\eta}^{(1\mathrm{b})} - q_{2,1}^{(1\mathrm{b})}\cos(2\theta+\phi) - q_{-3,2}^{(1\mathrm{b})}\cos(-3\theta+2\phi)\|_{3/2} \le 4.82 \times 10^{-7}$. There exists a unique zero-mean stellarator-symmetric, $2\pi\Reff$-periodic continuum solution $\eta^* = \tilde{\eta}^{(1\mathrm{b})} + v^* \in C^{1,1/2}(\T^2)$ of \eqref{eq:pde-bulk}--\eqref{eq:pde-pressure} in the closed ball $\|v^*\|_E \le r_{\mathrm{lean}} = 7.5 \times 10^{-10}$ (and identically in $\|v^*\|_E \le r_E$ with $r_E \le 1.2859 \times 10^{-9}$), satisfying $|\hat{\eta}^*_{2,1} - q_{2,1}^{(1\mathrm{b})}| \le 3.123 \times 10^{-10}$, $|\hat{\eta}^*_{-3,2} - q_{-3,2}^{(1\mathrm{b})}| \le 5.682 \times 10^{-10}$, and
+\[
+\Delta p(\eta^*) \ge 0.124998 > 0, \qquad
+|\hat{\eta}^*_{2,1}| \ge 1.91898 \times 10^{-4} > 0, \qquad
+|\hat{\eta}^*_{-3,2}| \ge 3.48872 \times 10^{-5} > 0.
+\]
+\end{enumerate}
+In both cases, $\Gamma_{\eta^*}$ is genuinely three-dimensional (neither axisymmetric nor helically symmetric), and the vacuum magnetic potentials $\Phi_\pm^*$ (with pulled-back fluctuations $u_\pm^*|_{A_\pm} \in B_0$) solve \eqref{eq:pde-bulk}--\eqref{eq:pde-bc} classically.
+\end{theorem}
+
+\begin{theorem}[Weakly Curved Euclidean $\R^3$ Toroidal Shell Equilibrium]\label{thm:curved}
+Let $\kap = 1/R_0 = 10^{-4}$ ($R_0 = 10{,}000$, $\Nfp = 5{,}000$, $\Reff = 2$), nested conducting inner torus at $r_0 = 1/2$, outer wall \eqref{eq:wall} with $r_2 = 2$ and $\epsilon_1 = \epsilon_2 = 10^{-4}$, and background parameters $(B_{\theta,+}, B_{z,+}, B_{z,-}) = (1/2, 2, 2)$, and let $\tilde{\eta} = \tilde{\eta}^{(2)}$ denote the explicit 30-mode rational cosine polynomial in \Cref{tab:app-witness} (\texttt{scratch/\allowbreak witness\_\allowbreak curved\_\allowbreak 1e4.txt}, \mbox{SHA-256} prefix \texttt{413410a4\allowbreak 66908e92}), with leading harmonics $q_{1,0}^{(2)} = 2.13629411706431626 \times 10^{-4}$, $q_{2,1}^{(2)} = 9.34909250491706468 \times 10^{-5}$, $q_{-3,2}^{(2)} = 1.68999910736715642 \times 10^{-5}$, and $q_{1,1}^{(2)} = -1.31087028058308140 \times 10^{-8}$ and 26-mode remainder $\|\tilde{\eta}^{(2)} - \tilde{\eta}_{\mathrm{lead}}^{(2)}\|_{3/2} \le 2.99 \times 10^{-7}$. There exists a unique zero-mean stellarator-symmetric, $\Nfp$-periodic continuum solution $\eta^* = \tilde{\eta}^{(2)} + v^* \in C^{1,1/2}(\T^2)$ of the curved-$\R^3$ sharp-boundary equilibrium system \eqref{eq:pde-bulk}--\eqref{eq:pde-pressure} (with $\Phi_\pm^*$ solving \eqref{eq:pde-bulk}--\eqref{eq:pde-bc} and $\B_-\cdot\n_{\mathrm{core}} = 0$ classically and $u_\pm^* \in B_0$) in the closed ball $\|v^*\|_E \le r_{\mathrm{lean}} = 7 \times 10^{-10}$ (and identically in $\|v^*\|_E \le r_E$ with $r_E \le 9.7194 \times 10^{-10}$), satisfying $|\hat{\eta}^*_{1,0} - q_{1,0}^{(2)}| \le 4.124 \times 10^{-9}$, $|\hat{\eta}^*_{2,1} - q_{2,1}^{(2)}| \le 2.299 \times 10^{-10}$, $|\hat{\eta}^*_{-3,2} - q_{-3,2}^{(2)}| \le 4.160 \times 10^{-10}$, $|\hat{\eta}^*_{1,1} - q_{1,1}^{(2)}| \le 1.715 \times 10^{-10}$, and strictly positive pressure jump and strictly nonzero primary helical, Shafranov, and curvature--helicity sideband harmonics:
+\begin{align*}
+\Delta p(\eta^*) &\ge 0.124998 > 0, &
+|\hat{\eta}^*_{2,1}| &\ge 9.34906 \times 10^{-5} > 0, &
+|\hat{\eta}^*_{-3,2}| &\ge 1.68995 \times 10^{-5} > 0, \\
+|\hat{\eta}^*_{1,0}| &\ge 2.13625 \times 10^{-4} > 0, &
+|\hat{\eta}^*_{1,1}| &\ge 1.29372 \times 10^{-8} > 0.
+\end{align*}
+\end{theorem}
+
+\Cref{fig:geom-spectrum} illustrates the curved toroidal shell geometry and compares the certified mode lower bounds of \Cref{thm:curved} against the certified continuation error upper bounds $r_E / w_E(m,n)$, where $w_E(m,n) := \omega(m,n)^{1/2} d(m,n)$ is the mode weight of \eqref{eq:Enorm}.
+
+\begin{theorem}[Global Linearized Flat-Interface Spectral Coercivity]\label{thm:coercivity}
+Let $d(m,n)$ denote the linearized flat-interface ($\eta = 0$, $w = 0$, $\kap = 0$) pressure-balance symbol in \eqref{eq:df0-symbol} on a straight periodic cylinder of axial period $2\pi\Reff$ (with $k_n = n/\Reff$, $\ktot = \sqrt{(m/r_1)^2 + (n/\Reff)^2}$, unperturbed reference-field per-period exterior rotational transform $\iota_+ := \Reff B_{\theta,+}/(r_1 B_{z,+})$, and exterior magnetic pressure ratio $\beta := (B_{\theta,+}^2 + B_{z,+}^2 - B_{z,-}^2)/(B_{\theta,+}^2 + B_{z,+}^2)$). In units normalized by $r_1 = 1$ (so the denominator $1 + \ktot$ represents $r_1^{-1} + \ktot$), the global linear coercivity floor $c_{\min} := \inf_{(m,n) \in \Z^2 \setminus \{(0,0)\}} d(m,n)/(1+\ktot)$ at four representative parameter configurations satisfies (where ``worst certified mode'' denotes the mode attaining the smallest certified lower endpoint in the finite sweep):
+\begin{enumerate}
+\item Compact solid-core ($r_1=1, r_2=2, \Reff=2, B_{\theta,+}=1/2, B_{z,\pm}=2, \iota_+ = 1/2, \beta=5.88\%$): $c_{\min} \ge 0.040558$, with worst certified mode $(-3,1)$.
+\item High-$\beta$ solid-core ($r_1=1, r_2=3/2, \Reff=2, B_{\theta,+}=1/2, B_{z,+}=2, B_{z,-}=19/10, \iota_+ = 1/2, \beta=15.06\%$): $c_{\min} \ge 0.035739$, with worst certified mode $(-3,1)$.
+\item Wall-stabilized moderate axial scale ($r_1=1, r_2=3/2, \Reff=5, B_{\theta,+}=1/3, B_{z,\pm}=2$, per-period $\iota_+ = 5/6, \beta = 2.70\%$): $c_{\min} \ge 0.006989$, with worst certified mode $(-2,1)$ (a flat-cylinder linear-symbol floor, outside the $\Reff \le 2$ nonlinear contraction regime).
+\item Shell-core reference symbol of \Cref{thm:curved} ($r_0=1/2, r_1=1, r_2=2, \Reff=2, k_n = n/\Reff, B_{\theta,+}=1/2, B_{z,\pm}=2, \iota_{+,\mathrm{fp}} = 1/2, \beta=5.88\%$): $c_{\min} \ge 0.043066$, with worst certified mode $(-3,1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Classical Solvability and Regularity]\label{rem:regularity}
+In \Cref{thm:straight,thm:curved}, since $\eta^* \in \ellone{3/2}(\Z^2)$ embeds continuously into $C^{1,1/2}(\T^2)$ (via $|e^{i(m\theta+n\phi)} - 1| \le 2^{1/2}(m^2+n^2)^{1/4}|(\theta,\phi)|^{1/2}$ on $\nabla\eta^*$), the log-radial harmonic extensions $h_\pm^*$ in \eqref{eq:L0-harm} belong to $C^{1,1/2}(\overline{A_\pm}\times\T^2)$ and are smooth in the interior. Likewise $u_\pm^* \in B_0$ embeds into $C^1(\overline{A_\pm}\times\T^2)$ with $\nabla\Phi_\pm^*\cdot\n = 0$ holding pointwise on $\Gamma_{\eta^*}$, $\Gamma_w$, and $\Gamma_{\mathrm{core}}$; in \Cref{thm:straight}, the regular interior modified-Bessel series on $\{0 \le R \le 1/2\}$ matching $u_-^*(-S)$ joins $C^1$-smoothly across $R = 1/2$ by the exact solid-cylinder DtN Robin condition, extending $\Phi_-^*$ harmonically across $R = 1/2$ and $R = 0$. Standard interior elliptic regularity~\cite{GilbargTrudinger2001} and boundary Schauder estimates for conormal/oblique derivative problems on $C^{1,1/2}$ domains~\cite{Lieberman2013} then imply that local branches of the multivalued potentials $\Phi_\pm^*$ (and the single-valued fluctuations $u_\pm^*$) belong to $C^\infty(\Omega_\pm(\eta^*)) \cap C^{1,1/2}(\overline{\Omega_\pm(\eta^*)})$ (equivalently, the single-valued magnetic fields $\B_\pm^* = \nabla\Phi_\pm^*$ belong to $C^\infty(\Omega_\pm(\eta^*)) \cap C^{0,1/2}(\overline{\Omega_\pm(\eta^*)})$), so \eqref{eq:pde-bulk}--\eqref{eq:pde-pressure} hold classically.
+\end{remark}
+
+\subsection{Scope, modeling assumptions, and verification boundary}
+
+\begin{itemize}
+\item \emph{Physical model and Kruskal--Shafranov period cutoff.} Both regions carry vacuum fields ($\nabla \times \B_\pm = 0$, $\mu_{\mathrm{Bel}} = 0$) with fixed poloidal and toroidal circulations (rather than fixed rotational transform $\iota$ or fixed magnetic fluxes). Because $B_{\theta,+} > 0$ and $B_{\theta,-} = 0$, the equilibrium carries a net toroidal surface current sheet $I_{\mathrm{tor}} = 2\pi r_1 B_{\theta,+}$ on $\Gamma_\eta$ (a three-dimensional non-symmetric sharp-boundary screw-pinch or net-current MHD configuration with stellarator reflection symmetry, rather than a currentless vacuum stellarator with shaping-generated rotational transform), and transverse shear ($B_{\theta,+} B_{z,-} \neq 0$) eliminates surface small divisors even at rational $\iota_+$. Nonlinear existence was certified at the discrete perturbative shaping amplitudes $\epsilon \in \{10^{-4}, 2\times 10^{-4}\}$, and local uniqueness holds within the zero-mean stellarator-symmetric class on the prescribed period $2\pi\Reff$. Crucially, in \emph{both} straight (\Cref{thm:straight,thm:coercivity}) and curved (\Cref{thm:curved}) geometries, reference-symbol coercivity relies on the short axial or single-field-period cutoff keeping the per-period exterior transform below unity ($\iota_+ = 1/2 < 1$, or $5/6 < 1$ in \Cref{thm:coercivity}(3)) and thereby excluding long-wavelength $m = -1$ external Kruskal--Shafranov kink subharmonics~\cite{KruskalSchwarzschild1954,BernsteinFriemanKruskalKulsrud1958}. Indeed, on a four-fold longer straight solid-core cylinder ($k_n = 1/8$ at $r_1 = 1, r_2 = 2, B_{\theta,+} = 1/2, B_{z,\pm} = 2$, where $\lambda_+^{\mathrm{DN}} > \tanh(\ln 2) = 3/5$ and $\lambda_-^{\mathrm{DN}} > 1$ by \Cref{lem:dtn-solid}(2)), \eqref{eq:df0-symbol} gives analytically $d_{\mathrm{solid}}(-1, k_n = 1/8) < (1/16)/(3/5) + (1/16)/1 - 1/4 = -1/12 < 0$; similarly, in \Cref{thm:curved} at $\Nfp = 5{,}000$ (full-torus transform $\iota_+^{\mathrm{tor}} = \Nfp\iota_{+,\mathrm{fp}} = 2{,}500$), non-$\Nfp$-periodic full-torus subharmonics such as $(m, n_{\mathrm{tor}}) = (-1, 1{,}250)$ ($k_n = n_{\mathrm{tor}}/R_0 = 1/8$) satisfy $d_{\mathrm{phys}}(-1, k_n = 1/8) < -1/24 < 0$. Proximity to the exterior shear null $w_+ = 0$ ($m\iota_+ + n = 0$, attained exactly at $(-2,1)$ when $\iota_+ = 1/2$) likewise explains why $(-3,1)$ and $(-2,1)$ attain the smallest positive coercivity ratios in \Cref{tab:coercivity}. In \Cref{thm:curved}, a circular conducting inner torus at $R = 1/2$ bounds $\Omega_-(\eta)$, avoiding the $R = 0$ coordinate axis in curved geometry.
+\item \emph{Separation of roles across the three verification tracks.} Adapting the public multi-track verification-kit architecture of~\cite{Iben2026} to three tracks, Track 1 (float-free Python, zero IEEE-754 arithmetic) comprises two sub-suites: Track 1A (exact-$\Q$ Python) certified the flat-center ($\tilde{\eta} = 0$) quantitative-IFT baseline at four discrete wall-shaping amplitudes $\epsilon \in \{10^{-11},\; 1/(2\times 10^9),\; 10^{-9},\; 1/(4\times 10^7)\}$ (\Cref{tab:track1}) and checked high-mode Bochner and Bessel bounds, while Track 1B (256-bit outward-rounded dyadic-rational Python, syntax-tree-verified free of floating-point literals and external C or MPFR libraries) independently cross-certified \Cref{thm:straight,thm:curved} and all 31 rational and ball-guard gates from the raw witness files, including independent from-scratch recomputation of the coercivity floors $c_{\min} \ge 0.040558$ and $c_{\min} \ge 0.043066$ (\Cref{thm:coercivity}(1),(4)) consumed by those two theorems. Track 2 (C11 with 192-bit outward-rounded MPFR~\cite{Fousse2007}, compiled with \texttt{-O3 -Wall -Wextra -Werror -std=c11} without \texttt{-ffast-math}) served as the primary certifier of all continuum PDE residuals, Bochner $H^2_s$ bounds, Bessel and Picard--Taylor ordinary differential equation (ODE) enclosures, three-tier contraction constants, ball Lipschitz constants, pressure jumps, and mode amplitudes for \Cref{thm:straight,thm:curved,thm:coercivity} (including Configurations (2) and (3) of \Cref{thm:coercivity}, which were certified by Track 2 alongside Track 1A's exact-$\Q$ probe), verifying 31 cross-track gates (28 exact GNU Multiple Precision (GMP) \texttt{mpfr\_cmp\_q} rational comparisons plus three MPFR ball-guard inequalities $C_{\mathrm{inv}} r_{\mathrm{lean}} \le 10^{-5}$, where $C_{\mathrm{inv}} = 1/c_{\min}$). IEEE-754 double-precision (binary64) Lobatto collocation (\texttt{untrusted\_gauss\_solve} in \texttt{mpfr/ode\_bessel\_iv.h}, mirrored by exact rational elimination in Track 1B) was used strictly to propose untrusted one-dimensional polynomial initial guesses that were certified a posteriori; no sampled or binary64 result was accepted as a certified enclosure. Track 3 (standalone Lean 4.35.0~\cite{deMouraUllrich2021}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms) machine-checked the exact post-differentiation polynomial and ordered-ring identities of the analytical core (the algebraic divergence cancellations of \Cref{prop:piola}, the pulled-back surface pressure-jump formula, the full-pressure quotient decomposition, the four-channel trace-deviation identity of \Cref{lem:dev-psi}, tamed-weight submultiplicativity, the single-beat tail shift, the tail coercivity parabola equivalence of \Cref{lem:tail-coercivity}(3), and all seven cancellation-free positive remainder identities and nonnegativity proofs of \Cref{prop:pos-rem}) together with the abstract Banach Contraction Mapping Theorem on closed metric balls $B_r(0)$, the exact rational gate inequalities via kernel \texttt{decide}, and the deduction of existence, local uniqueness, $\Delta p^* > 0$, and strict mode non-vanishing from typed continuum interface hypotheses discharged independently by Track 2 and Track 1B.
+\end{itemize}
+
+\emph{Organization of the paper.} \Cref{sec:spaces} derives the exact curved-torus log-radial Piola identities and defines the Wiener--Sobolev, tamed, bulk Bochner, and energy-adapted norms. \Cref{sec:riccati} proves the Riccati and Sturm DtN comparison lemmas and certifies the global straight-cylinder coercivity floors of \Cref{thm:coercivity}. \Cref{sec:bochner} establishes the whole-annulus, outer-half, and opposite-face harmonic-extension derivative bounds together with the weighted Bochner regularity and core-face trace inequalities. \Cref{sec:contraction} assembles the three-tier Newton--Kantorovich contraction, the exact four-channel surface trace-deviation decomposition, and the seven cancellation-free positive remainder bounds. \Cref{sec:results} presents the cross-track Lean 4 gate contract, the certified quantitative bounds for \Cref{thm:straight,thm:curved}, the flat-center quantitative-IFT comparison, and the deterministic replay protocol, \Cref{sec:conclusion} analyzes the high-frequency tail bottleneck and extensions to compact toroidal geometry and Beltrami fields, and \Cref{app:witnesses,app:code-map} record the full rational witness profiles and code-to-theorem correspondence map.
+
+\section{Log-radial Piola pull-back and function spaces}\label{sec:spaces}
+
+\subsection{Exact curved-torus Piola identities}
+
+Let $A_+ := [0, S]$ and $A_- := [-S, 0]$ with $S = \ln 2$. First consider a finite cosine Fourier profile $\eta$ (for which the resulting extensions are smooth on $\overline{A_\pm} \times \T^2$; the passage by density to the contraction ball in $E \cong \ellone{3/2,\mathrm{even}}(\Z^2) \hookrightarrow C^{1,1/2}(\T^2)$ is justified immediately after \Cref{prop:piola}), and define the $L_0$-harmonic extensions $h_\pm \in C^\infty(\overline{A_\pm} \times \T^2)$ as the unique solutions of
+\begin{equation}\label{eq:L0-harm}
+L_0 h_\pm := \partial_s^2 h_\pm + \partial_\theta^2 h_\pm + \frac{e^{2s}}{\Reff^2}\partial_\phi^2 h_\pm = 0,
+\end{equation}
+subject to $h_+(0) = \eta$, $h_+(S) = w$, $h_-(0) = \eta$, and $h_-(-S) = 0$. Pulling back $\Omega_+(\eta)$ and the inner annular collar $\Omega_-(\eta) \cap \{R > r_0\}$ to the fixed slabs $A_\pm \times \T^2$ via the multiplicative log-radial diffeomorphism
+\begin{equation}\label{eq:logradial}
+R(s, \theta, \phi) = \exp\bigl(s + h_\pm(s, \theta, \phi)\bigr),
+\qquad
+J := 1 + h_s > 0,
+\qquad
+\rho = 1 + \kap e^{s+h}\cos\theta,
+\end{equation}
+eliminates every $1/R$ factor identically. Writing $a_{s\theta} = -\rho h_\theta$, $a_{\theta\theta} = \rho J$, $a_{s\phi} = -\rho^{-1} e^{2(s+h)}\Reff^{-2} h_\phi$, $a_{\phi\phi} = \rho^{-1} e^{2(s+h)}\Reff^{-2} J$, and
+\[
+a_{ss} = \frac{1}{J}\left(\rho(1 + h_\theta^2) + \frac{e^{2(s+h)}}{\rho \Reff^2} h_\phi^2\right),
+\]
+the Euclidean Laplacian $\Delta_{\R^3}\Phi_\pm = 0$ is equivalent to the divergence-form elliptic PDE
+\begin{equation}\label{eq:div-pde}
+\cL(h) u := \partial_s(a_{ss} u_s + a_{s\theta} u_\theta + a_{s\phi} u_\phi)
++ \partial_\theta(a_{s\theta} u_s + a_{\theta\theta} u_\theta)
++ \partial_\phi(a_{s\phi} u_s + a_{\phi\phi} u_\phi)
+= f_{\mathrm{curv}}(h),
+\end{equation}
+where $f_{\mathrm{curv}}(h) := B_{\theta,\pm}\,\kap e^{s+h} J \sin\theta$ (nonzero only on $A_+$, since $B_{\theta,-} = 0$, while $\Delta_{\R^3}(\Reff\phi) \equiv 0$ identically even for $\kap > 0$).
+
+\begin{proposition}[Exact Curved-Torus Piola Identities]\label{prop:piola}
+For every $C^2$ diffeomorphism \eqref{eq:logradial} with $J = 1 + h_s > 0$ and $\rho > 0$, the divergence coefficients satisfy identically
+\begin{align}
+\partial_s a_{s\theta} + \partial_\theta a_{\theta\theta} &= -\kap e^{s+h} J \sin\theta,
+\qquad
+\partial_s a_{s\phi} + \partial_\phi a_{\phi\phi} = 0, \label{eq:piola-tp}\\
+D_s(h) := \partial_s a_{ss} + \partial_\theta a_{s\theta} + \partial_\phi a_{s\phi}
+&= -\frac{1}{J}\bigl(a_{ss} h_{ss} + 2 a_{s\theta} h_{s\theta} + 2 a_{s\phi} h_{s\phi} + a_{\theta\theta} h_{\theta\theta} + a_{\phi\phi} h_{\phi\phi}\bigr) \nonumber\\
+&\quad + \kap e^{s+h}\bigl(\cos\theta + h_\theta\sin\theta\bigr). \label{eq:piola-Ds}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Direct differentiation of $\rho = 1 + \kap e^{s+h}\cos\theta$ yields
+\[
+\partial_s \rho = J\kap e^{s+h}\cos\theta,
+\qquad
+\partial_\theta \rho = \kap e^{s+h}(h_\theta\cos\theta - \sin\theta),
+\qquad
+\partial_\phi \rho = h_\phi\kap e^{s+h}\cos\theta.
+\]
+For \eqref{eq:piola-tp},
+\begin{align*}
+\partial_s(-\rho h_\theta) + \partial_\theta(\rho J)
+&= -\rho h_{s\theta} - (\partial_s \rho) h_\theta + (\partial_\theta \rho) J + \rho h_{s\theta} \\
+&= \kap e^{s+h}\bigl(-J h_\theta \cos\theta + J h_\theta \cos\theta - J\sin\theta\bigr)
+= -\kap e^{s+h} J \sin\theta,
+\end{align*}
+and setting $q := \rho^{-1} e^{2(s+h)}\Reff^{-2}$, notice that $\partial_s q = J(2 - \rho^{-1}\kap e^{s+h}\cos\theta) q$ and $\partial_\phi q = h_\phi(2 - \rho^{-1}\kap e^{s+h}\cos\theta) q$, so $\partial_s(-q h_\phi) + \partial_\phi(q J) = -(\partial_s q) h_\phi + (\partial_\phi q) J = 0$. Similarly, expanding $\partial_s a_{ss} + \partial_\theta a_{s\theta} + \partial_\phi a_{s\phi}$ cancels all $\partial_s q / \partial_\phi q$ terms identically and leaves the curvature contribution
+\[
+J^{-1}(\partial_s \rho)(1 + h_\theta^2) - (\partial_\theta \rho) h_\theta
+= \kap e^{s+h}\bigl((1+h_\theta^2)\cos\theta - h_\theta(h_\theta\cos\theta - \sin\theta)\bigr)
+= \kap e^{s+h}(\cos\theta + h_\theta\sin\theta),
+\]
+while collecting the second derivatives of $h$ gives the quadratic form in \eqref{eq:piola-Ds}.
+\end{proof}
+
+In particular, because $L_0 h = 0$, writing $a_{ij}^{(0)} := a_{ij}|_{h=0,\kap=0}$ and replacing $a_{ij}$ by $(a_{ij} - a_{ij}^{(0)}) + a_{ij}^{(0)}$ inside \eqref{eq:piola-Ds} cancels the entire $O(h)$ first-derivative term in $\cL(h) - L_0$ at zero curvature ($\kap = 0$, where $D_s(h) = O(h^2)$ identically, while the curved operator retains the explicit $O(\kap)$ curvature terms in \eqref{eq:piola-tp}--\eqref{eq:piola-Ds}).
+
+Because $\ellone{3/2,\mathrm{even}}(\Z^2)$ embeds into $C^{1,1/2}(\T^2)$ rather than $C^2(\T^2)$, we extend \eqref{eq:div-pde}--\eqref{eq:piola-Ds} and the certified inverse estimates from finite Fourier profiles to the contraction ball $B_r(0) \subset E$ in the exact mode-summed topologies consumed by the Bochner solver (noting that the wall profile $w$ in \eqref{eq:wall} is a fixed two-mode trigonometric polynomial). Define the bulk Banach algebra $\ell^1_0(\Z^2; C^0(A_\pm))$ with norm $\|a\|_{\ell^1_0(C^0_s)} := \|\hat{a}_{0,0}\|_{C^0(A_\pm)} + \sum_{k \in \Lambda_+} \|\hat{a}_k\|_{C^0(A_\pm)}$ and the bulk Bochner forcing space $\ell^1_0(\Z^2; L^2(A_\pm))$ with norm $\|f\|_{\ell^1_0(L^2_s)} := \|\hat{f}_{0,0}\|_{L^2(A_\pm)} + \sum_{k \in \Lambda_+} \|\hat{f}_k\|_{L^2(A_\pm)} \ge \|f\|_{L^2(A_\pm; \ell^1_0)}$ (see \Cref{app:code-map}, \Cref{tab:app-codemap}, for all corresponding Track 1 and Track 2 code identifiers), which satisfy the mixed product estimate $\|a b\|_{\ell^1_0(L^2_s)} \le \|a\|_{\ell^1_0(C^0_s)}\|b\|_{\ell^1_0(L^2_s)}$. For any single basis extension $E_\pm$ of \eqref{eq:L0-harm} with $E_\pm(0) = 1$, $E_\pm(\pm S) = 0$, and $V(s) \le \bar{v}_\pm^2$ ($\bar{v}_+ := 2 k_0$ on $A_+$ at $S = \ln 2$, $\bar{v}_- := k_0$ on $A_-$), integration by parts gives $\int_{A_\pm}((E_\pm')^2 + V E_\pm^2)\,ds = |E_\pm'(0)| \le 2\omega$ on $A_+$ and $\le \omega$ on $A_-$ (\Cref{lem:whole-annulus}), whence $\int_{A_\pm} (E_\pm'')^2\,ds = \int_{A_\pm} V^2 E_\pm^2\,ds \le \bar{v}_\pm^2 |E_\pm'(0)|$; thus \emph{each individual component} (componentwise, not in joint Euclidean tuple norm; \Cref{tab:app-codemap}) of $(E_\pm'',\, m E_\pm',\, e^{2s} k_n E_\pm',\, m^2 E_\pm,\, e^{2s} k_n^2 E_\pm)$ is bounded in $L^2(A_\pm)$ on $A_+$ by $2\sqrt{2}\,\omega^{3/2}$ (for $E_+''$ and $e^{2s} k_n^2 E_+$), $\sqrt{2}\,\omega^{3/2}$ (for $m E_+'$ and $m^2 E_+$), and $4\sqrt{2}\,\omega^{3/2}$ (for $e^{2s} k_n E_+'$, matching $a_{s\phi} h_{s\phi}$), and by $\omega^{3/2}$ for all five components on $A_-$. Summing over $k \in \Lambda_+$ yields $\sum_k \|\mathcal{D}_2 h_{\pm,k}\|_{L^2(A_\pm)} \le C_{\mathcal{D}_2}\|\eta\|_{3/2}$ in $\ell^1_0(\Z^2; L^2(A_\pm))$ for each component $\mathcal{D}_2 \in \{\partial_s^2, \partial_{s\theta}, e^{2s}\Reff^{-1}\partial_{s\phi}, \partial_\theta^2, e^{2s}\Reff^{-2}\partial_\phi^2\}$, while $(h_\pm, \partial_s h_\pm, \partial_\theta h_\pm, \Reff^{-1}\partial_\phi h_\pm)$ depends boundedly on $\eta \in \ellone{3/2}$ in $\ell^1_0(\Z^2; C^0(A_\pm))$ and on $\partial A_\pm$ in $\ell^1_{1/2}(\Z^2)$.
+
+Consequently, for finite truncations $\eta_M \to \eta$ in $\ellone{3/2}$, mixed submultiplicativity passes \eqref{eq:piola-Ds} and the non-divergence expansion of \eqref{eq:div-pde} (for any $u \in B_0$) to the limit in $\ell^1_0(\Z^2; L^2(A_\pm))$ and passes the boundary conormal data to the limit in $\ell^1_{1/2}(\Z^2)$; moreover, on any ball around $\tilde{\eta}$ in $E$ where the certified guards keep $J > 0$, $\rho > 0$, $D > 0$, and the bulk--boundary Neumann ratio $q_{\mathrm{ball},\pm} < 1$, the coefficients $a_{ij}(h_\pm) \in \ell^1_0(\Z^2; C^0(A_\pm))$, $D_s(h_\pm) \in \ell^1_0(\Z^2; L^2(A_\pm))$, and the boundary fluxes depend real-analytically (rationally and exponentially) on $\eta$ inside the Banach algebra $\ell^1_0(\Z^2; C^0(A_\pm))$, while the perturbed bulk--boundary inverse $(I - \mathcal{K}(\eta))^{-1}$ converges as a real-analytic Neumann series in $\mathcal{L}(B_0)$, whence $\eta \mapsto u(\eta) \in B_0$ and $\eta \mapsto F(\eta) \in \ellone{1/2,\mathrm{even}}(\Z^2)$ are $C^\infty$ (in particular $C^2$) Fr{\'e}chet maps, justifying the column and Taylor-integral bounds on $DF$ and $D^2 F$.
+
+In pulled-back coordinates, the Neumann boundary conditions $\B_\pm \cdot \n = 0$ on $\Gamma_\eta$ ($s = 0$) and $\B_+ \cdot \n_w = 0$ on $\Gamma_w$ ($s = S$) read
+\[
+a_{ss} u_s + a_{s\theta}(B_{\theta,\pm} + u_\theta) + a_{s\phi}(B_{z,\pm}\Reff + u_\phi) = 0.
+\]
+On the inner core face $s = -S$ ($R = r_0 = 1/2$), we have $h_- = \partial_\theta h_- = \partial_\phi h_- = 0$, hence $a_{s\theta} = a_{s\phi} = 0$ and $a_{ss}(-S) = \rho(-S)/J(-S)$. In the toroidal shell setting (\Cref{thm:curved}), $\B_-\cdot\n_{\mathrm{core}} = 0$ reduces to $a_{ss}(-S) u_s(-S) = 0$ (equivalently $u_s(-S) = 0$). In the straight solid-core setting (\Cref{thm:straight}, $\kap = 0$, $\rho \equiv 1$), matching the physical log-radial derivative $R\partial_R u_- = J(-S)^{-1} u_s(-S)$ to the diagonal solid-cylinder Bessel DtN operator $\Lambda_{\mathrm{core}} u := \sum_{(m,n)\in\Lambda_+} \alpha_0(m,n)\hat{u}_{m,n}(-S)\sin(m\theta + n\phi)$ ($\alpha_0(m,n) := r_0\lambda_-^{\mathrm{DN}}(r_0)$) yields the nonlinear conormal matching condition
+\begin{equation}\label{eq:solid-core-match}
+J(-S)^{-1} u_s(-S) - \Lambda_{\mathrm{core}} u(-S) = 0,
+\quad\text{or}\quad
+u_s(-S) - \Lambda_{\mathrm{core}} u(-S) = h_s(-S)\,\Lambda_{\mathrm{core}} u(-S),
+\end{equation}
+where $J(-S) = 1 + h_s(-S)$ multiplies after $\Lambda_{\mathrm{core}}$ in the second form (used in Track 1A via $\alpha_0(m,n) \le \sqrt{V(-S)}$, with equality $|m| = \sqrt{V(-S)}$ when $n = 0$ and strict inequality when $n \neq 0$). Track 2 and Track 1B retain the exact conormal form $a_{ss}(-S) u_s(-S) - \Lambda_{\mathrm{core}} u(-S) = 0$, keeping $-\Lambda_{\mathrm{core}} u$ unperturbed without commuting $J$ past $\Lambda_{\mathrm{core}}$; differentiating in direction $v$ gives $J^{-1}\dot{u}_s - J^{-2}\dot{J} u_s - \Lambda_{\mathrm{core}}\dot{u} = 0$. The core residual, its perturbation ratio, and its first and second derivatives were enclosed verbatim across stage \texttt{[NK-2]}, Tiers 1--3, and the $L_2$ ball bound (\Cref{tab:app-codemap}) using \Cref{lem:core-traces}(1).
+
+At the interface $s = 0$, solving $\B_\pm \cdot \n = 0$ for $\partial_s u_\pm|_{s=0}$ yields the exact surface pressure jump $P(\eta, u(\eta)) := \frac{1}{2}(|\B_+|^2 - |\B_-|^2)|_{s=0} = N(\eta, u(\eta))/D(\eta)$, where
+\begin{equation}\label{eq:surface-ND}
+D(\eta) := 1 + \eta_\theta^2 + \frac{e^{2\eta}}{\rho_0^2 \Reff^2}\eta_\phi^2,
+\qquad
+\rho_0 := 1 + \kap e^\eta\cos\theta,
+\qquad
+N = G_1 + G_2 + G_3,
+\end{equation}
+with $I := B_{\theta,+} = 1/2$, $c := B_{z,+} = B_{z,-} = 2$, pulled-back (fixed-$s$) tangential traces $\tau_\pm := \partial_\theta u_\pm|_{s=0}$ and $p_\pm := \Reff^{-1}\partial_\phi u_\pm|_{s=0}$, $W_+ := \Reff^{-1}\eta_\phi(I + \tau_+) - \eta_\theta(c + p_+)$, $W_- := \Reff^{-1}\eta_\phi\tau_- - \eta_\theta(c + p_-)$, and
+\begin{equation}\label{eq:G123}
+G_1 = \tfrac{1}{2}e^{-2\eta}\bigl((I+\tau_+)^2 - \tau_-^2\bigr),\;\;
+G_2 = \rho_0^{-2}\!\left(c(p_+ - p_-) + \tfrac{1}{2}(p_+^2 - p_-^2)\right),\;\;
+G_3 = \tfrac{1}{2}\rho_0^{-2}\bigl(W_+^2 - W_-^2\bigr).
+\end{equation}
+With the mean projection $\Pi_0 f := (2\pi)^{-2}\int_{\T^2} f(\theta,\phi)\,d\theta\,d\phi$ and zero-mean projection $\Pi_{\neq 0} := \mathrm{Id} - \Pi_0$, set $F(\eta) := \Pi_{\neq 0} P(\eta, u(\eta))$ (where $u(\eta) = (u_+(\eta), u_-(\eta))$ denotes the unique odd-sine bulk solutions for fixed $\eta$) and $\Delta p(\eta) := \Pi_0 P(\eta, u(\eta))$.
+
+\subsection{Weighted Wiener--Sobolev, tamed, Bochner, and energy spaces}
+
+Set $\omega(0,0) := 1$, and for $(m,n) \in \Z^2 \setminus \{(0,0)\}$ set $k_n := n/\Reff$, $k_0(m,n) := \sqrt{m^2 + k_n^2} \ge 1/2$ (for $\Reff \le 2$), and $\omega(m,n) := 1 + k_0(m,n)$. Throughout, for any lattice mode $k = (m,n) \in \Z^2$, $|k| := k_0(m,n) = \sqrt{m^2 + (n/\Reff)^2}$ denotes the physical wavenumber norm (with $|(0,0)| := 0$).
+\begin{itemize}
+\item \emph{Surface Wiener--Sobolev algebras.} For $r \ge 0$, let $\ell^1_r(\Z^2)$ denote the Banach space of Fourier series with finite norm $\|f\|_r := |\hat{f}_{0,0}| + \sum_{(m,n)\in\Lambda_+} \omega(m,n)^r |\hat{f}_{m,n}|$ (using canonical cosine/sine amplitudes on $\Lambda_+$), let $\ellone{r}(\Z^2) := \{f \in \ell^1_r(\Z^2) : \hat{f}_{0,0} = 0\}$ denote the zero-mean subspace, and let $\ellone{r,\mathrm{even}}(\Z^2) \subset \ellone{r}(\Z^2)$ denote the stellarator-symmetric (even cosine) subspace. For $r \in [0, 1]$, submultiplicativity $\|fg\|_r \le \|f\|_r \|g\|_r$ follows from $(1 + |a+b|)^r \le (1+|a|)^r (1+|b|)^r$.
+\item \emph{Tamed algebra weight.} For cutoff $K_N > 0$, define $\wtame(k; K_N) := \sqrt{1 + |k|/(1+K_N)}$. Then $\wtame(a+b; K_N) \le \wtame(a; K_N)\wtame(b; K_N)$, and for \emph{every} output mode $k_{\mathrm{out}} \in \Z^2$ and any input mode with $|k_{\mathrm{in}}| \ge K_N$, the triangle inequality $|k_{\mathrm{out}}| \le |k_{\mathrm{in}}| + |k_{\mathrm{out}} - k_{\mathrm{in}}|$ gives
+\begin{equation}\label{eq:tamed-ratio}
+\frac{\sqrt{\omega(k_{\mathrm{out}})}}{\sqrt{\omega(k_{\mathrm{in}})}}
+\le \sqrt{1 + \frac{|k_{\mathrm{out}} - k_{\mathrm{in}}|}{1 + |k_{\mathrm{in}}|}}
+\le \wtame(k_{\mathrm{out}} - k_{\mathrm{in}}; K_N).
+\end{equation}
+Note that \eqref{eq:tamed-ratio} requires no lower bound on $|k_{\mathrm{out}}|$ and therefore governs single-beat tail outputs with $|k_{\mathrm{out}}| \ge K_{\mathrm{out}} = 27/4 < K_N = 10$ (defined in \Cref{sec:contraction}).
+\item \emph{Bulk Bochner space $B_0$.} On $A_\pm$ ($A_+ = [0,S]$, $A_- = [-S,0]$) with $V_{m,n}(s) := m^2 + k_n^2 e^{2s}$ and radial Fourier modes $u_{m,n}(s)$, set
+\begin{equation}\label{eq:H2s-norm}
+\|u_{m,n}\|_{H^2_s}^2 := \int_{A_\pm} \Bigl((u_{m,n}'')^2 + 2 V_{m,n}(u_{m,n}')^2 + V_{m,n}^2 u_{m,n}^2\Bigr)\,ds,
+\quad
+\|u\|_{B_0} := \sum_{(m,n)\in\Lambda_+} \|u_{m,n}\|_{H^2_s}.
+\end{equation}
+\item \emph{Energy-adapted $E$-norm.} Let $D_0 = \diag(d(m,n))$ be the diagonal flat-interface linearized symbol \eqref{eq:df0-symbol} with $d(m,n) > 0$, and set $w_E(m,n) := \omega(m,n)^{1/2}\, d(m,n)$. Define $E := (\ellone{3/2,\mathrm{even}}(\Z^2), \|\cdot\|_E)$ by
+\begin{equation}\label{eq:Enorm}
+\|v\|_E := \sum_{(m,n)\in\Lambda_+} w_E(m,n)\, |\hat{v}_{m,n}| = \sum_{(m,n)\in\Lambda_+} \omega(m,n)^{1/2}\, d(m,n)\, |\hat{v}_{m,n}|.
+\end{equation}
+Then $D_0^{-1} : \ellone{1/2,\mathrm{even}}(\Z^2) \to E$ is an exact isometry ($\|D_0^{-1} f\|_E = \|f\|_{1/2}$). Combining the coercivity lower bound $d(m,n) \ge c_{\min}(1+k_0)$ (\Cref{thm:coercivity}) with the upper bound $d(m,n) \le C_{\mathrm{up}}(1+k_0)$ proved in \Cref{sec:riccati} yields two-sided norm equivalence $c_{\min}\|v\|_{3/2} \le \|v\|_E \le C_{\mathrm{up}}\|v\|_{3/2}$ (so $\|v\|_{3/2} \le C_{\mathrm{inv}} \|v\|_E$ with $C_{\mathrm{inv}} = 1/c_{\min}$ and $(E, \|\cdot\|_E)$ is a complete Banach space).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.44\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.78]
+    % Outer two-helicity wall (exaggerated shaping for schematic clarity; dashed for greyscale distinction)
+    \draw[thick,dashed,blue!70!black,fill=blue!6] plot[domain=0:360,samples=180,smooth cycle]
+      ({(2.0 + 0.14*cos(2*\x) + 0.08*cos(3*\x))*cos(\x)},
+       {(2.0 + 0.14*cos(2*\x) + 0.08*cos(3*\x))*sin(\x)});
+    % Free plasma-vacuum interface Gamma_eta (Shafranov shift + 3D shaping)
+    \draw[very thick,red!75!black,fill=orange!14] plot[domain=0:360,samples=180,smooth cycle]
+      ({0.14 + (1.05 + 0.07*cos(2*\x) + 0.03*cos(3*\x))*cos(\x)},
+       {(1.05 + 0.07*cos(2*\x) + 0.03*cos(3*\x))*sin(\x)});
+    % Nested conducting inner torus R = 1/2
+    \draw[thick,black,fill=gray!25] (0,0) circle (0.50);
+    % Coordinate axes drawn in front for clear labels
+    \draw[->,gray!70,thin] (-2.48,0) -- (2.52,0) node[right,black,font=\scriptsize] {$R\cos\theta$};
+    \draw[->,gray!70,thin] (0,-2.35) -- (0,2.42) node[above,black,font=\scriptsize] {$Z$};
+    \node[font=\scriptsize,fill=gray!25,inner sep=1pt] at (0,0) {core};
+    \node[font=\scriptsize,black,fill=orange!14,inner sep=0.6pt] at (0,-0.76) {$r_0=\tfrac{1}{2}$};
+    \node[font=\scriptsize,red!75!black] at (1.02,1.02) {$\Gamma_\eta$};
+    \node[font=\scriptsize,blue!70!black] at (1.62,1.62) {$\Gamma_w$};
+    \node[font=\scriptsize,orange!65!black] at (0.86,-0.26) {$\Omega_-$};
+    \node[font=\scriptsize,blue!70!black] at (-1.52,0.52) {$\Omega_+$};
+  \end{tikzpicture}\\[3pt]
+  {\footnotesize (a) Curved toroidal shell cross-section (schematic)}
+\end{minipage}
+\hfill
+\begin{minipage}[b]{0.54\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=7.8cm, height=4.4cm,
+      ymode=log,
+      log origin=infty,
+      ymin=1e-11, ymax=5e-2,
+      xmin=0.4, xmax=4.6,
+      xtick={1,2,3,4},
+      xticklabels={{$(1,0)$}, {$(2,1)$}, {$(-3,2)$}, {$(1,1)$}},
+      ylabel={Mode amplitude $|\hat{\eta}^*_{m,n}|$},
+      ylabel style={font=\scriptsize},
+      xticklabel style={font=\scriptsize},
+      yticklabel style={font=\scriptsize},
+      ybar=2pt, bar width=9.5pt,
+      grid=major, grid style={gray!20},
+      legend style={at={(1.0,1.04)},anchor=south east,legend columns=2,font=\scriptsize,draw=gray!50,fill=white,column sep=3pt,inner sep=1.8pt}
+    ]
+      \addplot[fill=teal!65!black,draw=teal!80!black] coordinates {
+        (1, 2.13625e-4)
+        (2, 9.34906e-5)
+        (3, 1.68995e-5)
+        (4, 1.29372e-8)
+      };
+      \addplot[fill=red!22,draw=red!75!black,postaction={pattern=north east lines,pattern color=red!75!black}] coordinates {
+        (1, 4.124e-9)
+        (2, 2.299e-10)
+        (3, 4.160e-10)
+        (4, 1.715e-10)
+      };
+      \legend{Certified lower bound, Certified max error $r_E/w_E$}
+    \end{axis}
+  \end{tikzpicture}\\[3pt]
+  {\footnotesize (b) \Cref{thm:curved} certified spectrum vs.\ error bound}
+\end{minipage}
+\caption{Geometry and certified harmonic separation for \Cref{thm:curved} ($\kap = \epsilon = 10^{-4}$, $r_0 = 1/2$). Panel (a) shows a schematic poloidal cross-section (vertical coordinate $Z = R\sin\theta$ vs.\ horizontal radial offset $R\cos\theta = R_{\mathrm{cyl}} - R_0$, with Shafranov shift and wall/interface shaping amplitudes exaggerated for visibility) of the nested inner conducting torus $\Gamma_{\mathrm{core}}$, the free interface $\Gamma_\eta$, and the two-helicity outer wall $\Gamma_w$. Panel (b) compares the certified lower bounds on $|\hat{\eta}^*_{m,n}|$ for the Shafranov $(1,0)$, primary helical $(2,1)$, secondary helical $(-3,2)$, and curvature--helicity sideband $(1,1)$ modes against the certified upper bounds $r_E/w_E(m,n)$ on the continuation error (exact modewise $(|\hat{\tilde{\eta}}_{m,n}|_{\mathrm{lo}}, w_E(m,n)_{\mathrm{lo}}, (r_E/w_E(m,n))_{\mathrm{hi}})$ triples appear in \Cref{tab:contract}).}
+\label{fig:geom-spectrum}
+\end{figure}
+
+\section{Spectral coercivity and Riccati/Sturm comparison lemmas}\label{sec:riccati}
+
+Fix $r_1 > 0$, $r_2 > r_1$, $\Reff > 0$, and $S = \ln(r_2/r_1) > 0$. For $(m,n) \in \Z^2 \setminus \{(0,0)\}$, set $k_n = n/\Reff$, $\ktot = \sqrt{(m/r_1)^2 + k_n^2} > 0$ (reducing to $k_0$ when $r_1 = 1$), and $V(s) := m^2 + k_n^2 r_1^2 e^{2s}$, so that $\sqrt{V(0)} = r_1\ktot$ and $0 \le V'(s) = 2 k_n^2 r_1^2 e^{2s} \le 2 V(s)$ everywhere. Linearizing \eqref{eq:pde-bulk}--\eqref{eq:pde-pressure} at the flat reference $\eta = 0$, $w = 0$, $\kap = 0$ yields the diagonal symbol (per unit physical displacement $r_1\eta$)
+\begin{equation}\label{eq:df0-symbol}
+d(m,n) = \frac{w_+^2}{\lambda_+^{\mathrm{DN}}} + \frac{w_-^2}{\lambda_-^{\mathrm{DN}}} - \frac{B_{\theta,+}^2}{r_1},
+\qquad
+w_+ := \frac{m}{r_1} B_{\theta,+} + k_n B_{z,+},
+\qquad
+w_- := k_n B_{z,-},
+\end{equation}
+where $\lambda_\pm^{\mathrm{DN}}$ are the physical outer and inner Dirichlet-to-Neumann eigenvalues at $R = r_1$.
+
+\begin{lemma}[Outer-Annulus DtN Upper Barrier]\label{lem:dtn-outer}
+For $(m,n) \in \Z^2 \setminus \{(0,0)\}$, let $u \in C^2([0,S])$ solve $u''(s) = V(s) u(s)$ with $u(S) = 1$, $u'(S) = 0$, and define $\lambda_+^{\mathrm{DN}} := -u'(0)/(r_1 u(0))$. Then
+\begin{equation}\label{eq:lam-plus-barrier}
+\lambda_+^{\mathrm{DN}} < \ktot + \frac{1}{2 r_1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Integrating $u'' = V u$ backward from $S$ with $u(S) = 1 > 0$, $u'(S) = 0$, and $V > 0$ gives $u(s) > 1$ and $u'(s) = -\int_s^S V(\tau)u(\tau)\,d\tau < 0$ on $[0, S)$. Hence $y(s) := -u'(s)/u(s)$ is smooth on $[0,S]$, satisfies $y(S) = 0$, $y(s) > 0$ on $[0,S)$, and solves the Riccati equation $y'(s) = y(s)^2 - V(s)$. Define the barrier $b(s) := \sqrt{V(s)} + \frac{1}{2}$. At $s = S$, $y(S) = 0 < b(S)$. Suppose for contradiction that $y(s) \ge b(s)$ somewhere in $[0,S]$, and set $s_* := \sup\{s \in [0,S] : y(s) \ge b(s)\} \in [0,S)$. By continuity, $y(s_*) = b(s_*)$ and $y(s) < b(s)$ on $(s_*, S]$, so $y'(s_*) - b'(s_*) \le 0$. However, $V'(s_*) \le 2 V(s_*)$ gives $b'(s_*) = V'(s_*)/(2\sqrt{V(s_*)}) \le \sqrt{V(s_*)}$, whereas
+\[
+y'(s_*) = \left(\sqrt{V(s_*)} + \frac{1}{2}\right)^2 - V(s_*) = \sqrt{V(s_*)} + \frac{1}{4},
+\]
+so $y'(s_*) - b'(s_*) \ge \frac{1}{4} > 0$, a contradiction. Therefore $y(0) < \sqrt{V(0)} + \frac{1}{2} = r_1\ktot + \frac{1}{2}$, and dividing by $r_1$ yields \eqref{eq:lam-plus-barrier}.
+\end{proof}
+
+\begin{lemma}[Solid-Core DtN Barrier and Amos-Type Lower Bound]\label{lem:dtn-solid}
+For the solid core $R \in (0, r_1]$, let $I_{|m|}$ denote the modified Bessel function of the first kind, and set $\lambda_-^{\mathrm{DN}} = |m|/r_1$ when $n = 0$ and $\lambda_-^{\mathrm{DN}} = |k_n| I_{|m|}'(|k_n| r_1) / I_{|m|}(|k_n| r_1)$ when $n \neq 0$. For $r_1 = 1$ on $A_- = [-S, 0]$, define the interface boundary-to-bulk Bochner constant $C_{\mathrm{bF,int}}(A_-) := \sup\{\|u\|_{H^2_s(A_-)}/(\omega^{1/2}|u'(0)|) : u'' = V u \text{ on } A_-,\, u'(0) \neq 0\}$ subject to the inner core boundary condition. Then:
+\begin{enumerate}
+\item $\lambda_-^{\mathrm{DN}} \le \ktot$ for all $(m,n) \in \Z^2 \setminus \{(0,0)\}$ (strictly whenever $n \neq 0$).
+\item For every integer $M := |m| \ge 0$ and every $x > 0$ (cf.~\cite{Amos1974}),
+\begin{equation}\label{eq:amos-bound}
+\frac{x I_M'(x)}{I_M(x)} > \sqrt{(M + 1)^2 + x^2} - 1.
+\end{equation}
+\item When $r_1 = 1$, $\lambda_-^{\mathrm{DN}} \ge \sqrt{k_0^2 + 1} - 1 = k_0^2/(\sqrt{k_0^2 + 1} + 1)$ for all $(m,n) \neq (0,0)$, and under the exact solid-core Bessel boundary condition at $s = -S$,
+\begin{equation}\label{eq:cbf-int-solid}
+C_{\mathrm{bF,int}}(A_-, \mathrm{solid}) \le \sqrt{\frac{2(\sqrt{k_0^2 + 1} + 1)}{1 + k_0}}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+When $n = 0$, $\lambda_-^{\mathrm{DN}} = |m|/r_1 = \ktot$, and for $r_1 = 1$, $k_0 = |m| > \sqrt{k_0^2 + 1} - 1$. Now assume $n \neq 0$ and write $x(s) := |k_n| r_1 e^s > 0$ on $(-\infty, 0]$ (so $x' = x$). Since $u(s) = I_M(x(s)) > 0$ solves $u'' = V u$, the ratio $z(s) := u'(s)/u(s) = x I_M'(x)/I_M(x)$ solves $z'(s) = V(s) - z(s)^2$ with $\lambda_-^{\mathrm{DN}} = z(0)/r_1$ and small-$x$ expansion
+\[
+z(s) = M + \frac{x^2}{2(M+1)} - \frac{x^4}{8(M+1)^2(M+2)} + O(x^6) \qquad (x \to 0^+).
+\]
+For (1), set $b_-(s) := \sqrt{V(s)} = \sqrt{M^2 + x^2}$. As $x \to 0^+$, $b_-(s) = x$ ($M=0$) or $b_-(s) = M + \frac{x^2}{2M} + O(x^4)$ ($M \ge 1$), so $z(s) < b_-(s)$ for all sufficiently negative $s$. At any hypothetical smallest crossing $s_* \le 0$ where $z(s_*) = b_-(s_*)$, we would need $z'(s_*) \ge b_-'(s_*)$, contradicting $z'(s_*) = 0 < x(s_*)^2 / \sqrt{V(s_*)} = b_-'(s_*)$. Thus $z(0) < \sqrt{V(0)}$, proving $\lambda_-^{\mathrm{DN}} < \ktot$.
+
+For (2), set $\tilde{R}(s) := \sqrt{(M+1)^2 + x^2} > M + 1$ and $L(s) := \tilde{R}(s) - 1$, so $V(s) = \tilde{R}^2 - 2M - 1$ and $L(s) = M + \frac{x^2}{2(M+1)} - \frac{x^4}{8(M+1)^3} + O(x^6)$. Since $(M+1)^2(M+2) > (M+1)^3$, we have $z(s) > L(s)$ for sufficiently negative $s$. Computing $L'(s) = x^2/\tilde{R} = (\tilde{R}^2 - (M+1)^2)/\tilde{R}$ and $V(s) - L(s)^2 = 2(\tilde{R} - (M+1))$ gives
+\[
+L'(s) - \bigl(V(s) - L(s)^2\bigr) = \frac{\tilde{R}^2 - (M+1)^2 - 2\tilde{R}(\tilde{R} - (M+1))}{\tilde{R}} = -\frac{(\tilde{R} - (M+1))^2}{\tilde{R}} < 0.
+\]
+Hence at any hypothetical smallest crossing $s_*$ with $z(s_*) = L(s_*)$, we would have $z'(s_*) = V(s_*) - L(s_*)^2 > L'(s_*)$, contradicting $z'(s_*) \le L'(s_*)$. Thus $z(s) > L(s)$ for all $x > 0$.
+
+For (3), at $r_1 = 1$, $z(0) > \sqrt{(M+1)^2 + k_n^2} - 1 = \sqrt{k_0^2 + 2M + 1} - 1 \ge \sqrt{k_0^2 + 1} - 1$. For any solution of $u'' = V u$ on $[-S, 0]$ with $u'(0) \neq 0$ and the exact solid-core Bessel DtN boundary condition $u'(-S) = \lambda_{\mathrm{core}} u(-S)$ (where $\lambda_{\mathrm{core}} := z(-S) > 0$, so $u'(0)/u(0) = \lambda_-^{\mathrm{DN}}$), integration by parts gives
+\[
+\int_{-S}^0 \bigl((u')^2 + V u^2\bigr)\,ds = u'(0)u(0) - u'(-S)u(-S) \le u'(0)u(0) = \frac{u'(0)^2}{\lambda_-^{\mathrm{DN}}}.
+\]
+Because $V(s) \le V(0) = k_0^2$ on $[-S, 0]$ and $u'' = V u$,
+\[
+\|u\|_{H^2_s}^2 = \int_{-S}^0 \bigl(2 V (u')^2 + 2 V^2 u^2\bigr)\,ds \le 2 k_0^2 \int_{-S}^0 \bigl((u')^2 + V u^2\bigr)\,ds \le \frac{2 k_0^2 u'(0)^2}{\lambda_-^{\mathrm{DN}}}.
+\]
+Dividing by $\omega u'(0)^2 = (1 + k_0) u'(0)^2$ and inserting $\lambda_-^{\mathrm{DN}} \ge k_0^2 / (\sqrt{k_0^2 + 1} + 1)$ yields \eqref{eq:cbf-int-solid}.
+\end{proof}
+
+\begin{lemma}[Shell-Core DtN Bounds]\label{lem:dtn-shell}
+For the shell core ($u'' = V u$ on $[-S, 0]$ with $u(-S) = 1$, $u'(-S) = 0$, and $(m,n) \in \Z^2 \setminus \{(0,0)\}$), $\lambda_-^{\mathrm{DN}} = \lambda_-^{\mathrm{shell}} := u'(0)/(r_1 u(0)) \le \ktot\tanh(r_1\ktot S) < \ktot$ for all $r_1 > 0$, $S > 0$. When $r_1 = 1$ and $S = \ln 2$, setting $\mu := \sqrt{m^2 + k_n^2/4} \ge k_0/2 > 0$,
+\begin{equation}\label{eq:lam-shell-bounds}
+\max\!\left(\mu\tanh(\mu S),\; \frac{k_0}{\sqrt{2}}\tanh\!\left(\frac{k_0 S}{2\sqrt{2}}\right)\right)
+\le \lambda_-^{\mathrm{shell}}
+\le k_0\tanh(k_0 S) < k_0,
+\end{equation}
+and the shell-core interface boundary-to-bulk Bochner constant satisfies
+\begin{equation}\label{eq:cbf-int-shell}
+C_{\mathrm{bF,int}}(A_-, \mathrm{shell}) \le \sqrt{\min\!\left(4\coth(\mu S),\; 2\sqrt{2}\coth\!\left(\frac{k_0 S}{2\sqrt{2}}\right)\right)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+On $[-S, 0]$, $z := u'/u$ solves $z' = V(s) - z^2$ with $z(-S) = 0$ and $V(s) \le r_1^2\ktot^2$, so comparison with $r_1\ktot\tanh(r_1\ktot(s+S))$ gives $z(0)/r_1 \le \ktot\tanh(r_1\ktot S) < \ktot$. At $r_1 = 1$, $S = \ln 2$, $\mu^2 \le V(s) \le k_0^2$ yields $\mu\tanh(\mu S) \le z(0) \le k_0\tanh(k_0 S)$. On the sub-interval $[-S/2, 0]$, $e^{2s} \ge e^{-S} = 1/2$ implies $V(s) \ge k_0^2/2$ while $z(-S/2) \ge 0$; comparing with $\tilde{z}(s) = (k_0/\sqrt{2})\tanh\bigl((k_0/\sqrt{2})(s + S/2)\bigr)$ gives $z(0) \ge (k_0/\sqrt{2})\tanh(k_0 S / (2\sqrt{2}))$. Substituting \eqref{eq:lam-shell-bounds} into $\|u\|_{H^2_s}^2 / (\omega u'(0)^2) \le 2 k_0^2 / (\omega \lambda_-^{\mathrm{shell}})$ and using $k_0/\omega < 1$ and $k_0/\mu \le 2$ yields \eqref{eq:cbf-int-shell}.
+\end{proof}
+
+\noindent\emph{Upper symbol bound and completeness of $E$.} On $A_+ = [0, S]$ with $r_1 = 1$, $S = \ln 2$, and $0 < \Reff \le 2$ (so $k_0 \ge 1/2$), $V(s) \ge k_0^2$ implies by Sturm comparison on $y' = y^2 - V(s)$ ($y(S) = 0$) against $k_0\tanh(k_0(S - s))$ that $\lambda_+^{\mathrm{DN}} \ge k_0\tanh(k_0 S) \ge k_0\tanh(\frac{1}{2}\ln 2) = k_0/3$. Together with the inner lower bounds $\lambda_-^{\mathrm{DN}}(\mathrm{solid}) \ge (\sqrt{5}-2)k_0$ from \Cref{lem:dtn-solid}(3) and $\lambda_-^{\mathrm{DN}}(\mathrm{shell}) \ge \frac{1}{2}k_0\tanh(\frac{1}{4}\ln 2)$ from \eqref{eq:lam-shell-bounds}, plus $|w_+| \le \sqrt{B_{\theta,+}^2 + B_{z,+}^2}\,k_0$ and $|w_-| \le B_{z,-} k_0$, we obtain $d(m,n) \le w_+^2/\lambda_+^{\mathrm{DN}} + w_-^2/\lambda_-^{\mathrm{DN}} \le C_{\mathrm{up}} k_0 < C_{\mathrm{up}}(1 + k_0)$ uniformly for all $(m,n) \neq (0,0)$, completing the two-sided norm equivalence of $\|\cdot\|_E$ and $\|\cdot\|_{3/2}$.
+
+\begin{lemma}[Infinite-Tail Coercivity Floor and Forcing Ratios]\label{lem:tail-coercivity}
+Assume $B_{\theta,+} > 0$ and $B_{z,-} > 0$, define the positive-definite symmetric matrix $\mathcal{M} := \begin{psmallmatrix} B_{\theta,+}^2 & B_{\theta,+} B_{z,+} \\ B_{\theta,+} B_{z,+} & B_{z,+}^2 + B_{z,-}^2 \end{psmallmatrix}$ with smallest eigenvalue $\mu_{\min} = \frac{2\det \mathcal{M}}{\tr \mathcal{M} + \sqrt{(\tr \mathcal{M})^2 - 4\det \mathcal{M}}} > 0$, and set $a := 1/(2 r_1)$, $b := B_{\theta,+}^2/r_1$. For every $(m,n) \in \Z^2 \setminus \{(0,0)\}$:
+\begin{enumerate}
+\item $d(m,n) \ge \frac{\mu_{\min} \ktot^2}{\ktot + a} - b$.
+\item When $r_1 = 1$ and $k_0 \ge K_N > 0$ with $\gamma_t := \frac{K_N}{K_N + 1/2} - \frac{B_{\theta,+}^2}{\mu_{\min} K_N} > 0$,
+\begin{equation}\label{eq:nk-tail-bounds}
+\frac{d(m,n)}{1 + k_0} \ge \gamma_t \mu_{\min}\frac{K_N}{1 + K_N} =: c_{\mathrm{tail}},
+\qquad
+\frac{|w_\pm|}{d(m,n)} \le \frac{1}{\gamma_t \sqrt{\mu_{\min}}}.
+\end{equation}
+\item If $P_{\mathrm{cut}}(K_{\mathrm{cut}}) := \mu_{\min} K_{\mathrm{cut}}^2 - (\mu_{\min}(1+a) + 2b)K_{\mathrm{cut}} - (\mu_{\min} + 2b)a \ge 0$ and $K_{\mathrm{cut}} \ge \frac{\mu_{\min}(1+a) + 2b}{2\mu_{\min}}$, then $d(m,n)/(1+\ktot) \ge \frac{1}{2}\mu_{\min}$ for every mode with $\ktot \ge K_{\mathrm{cut}}$ (including pure-poloidal modes $(m,0)$ with $|m|/r_1 \ge K_{\mathrm{cut}}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $Q := w_+^2 + w_-^2 = \ktot^2 \xi^\top \mathcal{M} \xi \ge \mu_{\min}\ktot^2$ for the unit vector $\xi = (m/(r_1\ktot), k_n/\ktot)$. By \Cref{lem:dtn-outer,lem:dtn-solid,lem:dtn-shell}, $\lambda_+^{\mathrm{DN}} < \ktot + a$ and $\lambda_-^{\mathrm{DN}} \le \ktot < \ktot + a$, giving $d(m,n) \ge Q/(\ktot + a) - b \ge \mu_{\min}\ktot^2/(\ktot+a) - b$, which is (1). For (2) ($r_1 = 1$, $k_0 \ge K_N$), factoring $Q/k_0$ yields
+\[
+d(m,n) \ge \frac{Q}{k_0}\left(\frac{k_0}{k_0 + 1/2} - \frac{k_0 B_{\theta,+}^2}{Q}\right)
+\ge \frac{Q}{k_0}\left(\frac{k_0}{k_0 + 1/2} - \frac{B_{\theta,+}^2}{\mu_{\min} k_0}\right)
+\ge \gamma_t \frac{Q}{k_0},
+\]
+as both terms in parentheses increase strictly in $k_0 > 0$. Applying $Q \ge \mu_{\min} k_0^2$, $k_0/(1+k_0) \ge K_N/(1+K_N)$, and $|w_\pm| \le \sqrt{Q}$ gives \eqref{eq:nk-tail-bounds}. For (3), the inequality $\frac{\mu_{\min} k^2}{k+a} - b \ge \frac{1}{2}\mu_{\min}(1+k)$ rearranges equivalently to the upward parabola $P_{\mathrm{cut}}(k) \ge 0$, which holds for all $k \ge K_{\mathrm{cut}}$ once $P_{\mathrm{cut}}(K_{\mathrm{cut}}) \ge 0$ and $K_{\mathrm{cut}}$ lies at or beyond the vertex.
+\end{proof}
+
+In \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak mpfr.c} (for \Cref{thm:coercivity}(1)--(3) via \Cref{lem:tail-coercivity}(3)) and stage \texttt{[NK-1]} of the full-amplitude certifiers (\texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak nk\_\allowbreak mpfr.c} and \texttt{dyadic\_\allowbreak witness\_\allowbreak cache.py}, for \Cref{thm:coercivity}(1),(4) via \Cref{lem:tail-coercivity}(2) at $K_N = 10$; \Cref{tab:app-codemap}), combining the tail bound with an outward-rounded pure-poloidal loop over $1 \le |m| \le \lceil K_{\mathrm{cut}} r_1 \rceil + 1$ and an exhaustive Bessel/\allowbreak Wronskian Picard--Taylor sweep over all $n \ge 1$ with $\ktot \le K_{\mathrm{cut}}$ (or all canonical modes in $\Lambda_+$ with $k_0 \le K_N = 10$ in stage \texttt{[NK-1]}) covered $100\%$ of $\Z^2 \setminus \{(0,0)\}$ by the parity $d(-m,-n) = d(m,n)$ and certified \Cref{thm:coercivity} (\Cref{tab:coercivity}).
+
+\begin{table}[t]
+\centering
+\caption{Certified straight-cylinder ($\kap = 0$) global coercivity floors (\Cref{thm:coercivity}) from 192-bit outward-rounded MPFR Bessel and Wronskian-checked Picard--Taylor sweeps paired with \Cref{lem:tail-coercivity}. In the first three rows, Modes checked counts $n \ge 1$ modes with $\ktot \le K_{\mathrm{cut}}$ (excluding the separate pure-poloidal $n=0$ sweep); in the fourth row, $\iota_+ = 1/2$ denotes the reference-field per-field-period rotational transform $\iota_{+,\mathrm{fp}}$ at $\Reff = 2$ and $314$ counts all canonical modes in $\Lambda_+$ with $k_0 \le K_N = 10$. Worst $(m,n)$ records the mode attaining the smallest certified lower endpoint in the sweep.}
+\label{tab:coercivity}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Configuration & $(r_1, r_2, \Reff)$ & $\iota_+$ & $\beta$ & Modes checked & Worst $(m,n)$ & Certified $c_{\min}$ \\
+\midrule
+Compact solid-core & $(1, 2, 2)$ & $1/2$ & $5.88\%$ & $104$ ($K_{\mathrm{cut}}=6$) & $(-3, 1)$ & $\ge 0.040558$ \\
+High-$\beta$ solid-core & $(1, 3/2, 2)$ & $1/2$ & $15.06\%$ & $144$ ($K_{\mathrm{cut}}=7$) & $(-3, 1)$ & $\ge 0.035739$ \\
+Moderate axial scale (wall-stab.) & $(1, 3/2, 5)$ & $5/6$ & $2.70\%$ & $270$ ($K_{\mathrm{cut}}=6$) & $(-2, 1)$ & $\ge 0.006989$ \\
+\Cref{thm:curved} shell-core & $(1, 2, 2)$ & $1/2$ & $5.88\%$ & $314$ ($K_N=10$) & $(-3, 1)$ & $\ge 0.043066$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Harmonic extensions, Bochner regularity, and core-face traces}\label{sec:bochner}
+
+\subsection{Whole-annulus and outer-half harmonic-extension derivative lemmas}
+
+On $A_+ = [0, S]$ and $A_- = [-S, 0]$ ($S = \ln 2$), the $L_0$-harmonic basis mode $E_\pm(s)$ for $(m,n) \neq (0,0)$ satisfies $E_\pm''(s) = V(s) E_\pm(s)$ with $V(s) = m^2 + k_n^2 e^{2s}$, $E_\pm(0) = 1$, and $E_\pm(\pm S) = 0$. Throughout \Cref{sec:bochner,sec:contraction}, $\mu := \inf_{A_\pm}\sqrt{V(s)}$ denotes the lower potential frequency ($\mu = k_0$ on $A_+$ and $\mu = \sqrt{m^2 + k_n^2/4}$ on $A_-$, with $\mu_{m1} := \max(1,\mu)$ and Tier 1 cutoffs $\mu_{\mathrm{in}}, \mu_{\mathrm{out}}$), $\mu_+ := e^S k_0$ denotes the upper potential frequency on $A_+$, and both are distinct from the shear-matrix eigenvalue $\mu_{\min}$ of \Cref{lem:tail-coercivity} and the Beltrami parameter $\mu_{\mathrm{Bel}} = 0$. We first prove explicit whole-annulus derivative upper bounds justifying the constants \texttt{c\_ea\_12\_p} and \texttt{vhs12} (\Cref{tab:app-codemap}), and then establish the outer-half comparison lemma used in \Cref{sec:contraction} to split the single-beat witness interaction on $[S/2, S]$ without any unproved heuristic decay factor on $|E_+'|$.
+
+\begin{lemma}[Whole-Annulus Harmonic-Extension Derivative Bounds on $A_\pm$]\label{lem:whole-annulus}
+Let $(m,n) \in \Z^2 \setminus \{(0,0)\}$, $S = \ln 2$, $0 < \Reff \le 2$ (so $k_0 = \sqrt{m^2 + k_n^2} \ge 1/2$ and $\omega = 1 + k_0 \ge 3/2$), and $V(s) = m^2 + k_n^2 e^{2s}$.
+\begin{enumerate}
+\item On $A_+ = [0, S]$, the extension solving $E_+'' = V E_+$, $E_+(0) = 1$, and $E_+(S) = 0$ satisfies $\sup_{[0, S]} |E_+'| = -E_+'(0)$, together with:
+\begin{align}
+-E_+'(0) &\le k_0\coth(k_0 S) + \frac{k_0}{2(k_0 - 1)} \qquad (k_0 > 1), \label{eq:whole-ap-ibp}\\
+\frac{\sup_{s \in [0, S]} |E_+'(s)|}{\omega} &\le
+\begin{cases}
+\coth(k_0 S) + \dfrac{k_0}{2(k_0 - 1)(1 + k_0)}, & k_0 \ge 2, \\[8pt]
+\dfrac{68}{45} < \dfrac{18}{11}, & k_0 \ge 1/2.
+\end{cases} \label{eq:whole-ap-glob}
+\end{align}
+\item On $A_- = [-S, 0]$, the extension $E_-'' = V E_-$, $E_-(0) = 1$, $E_-(-S) = 0$ satisfies
+\begin{equation}\label{eq:whole-am-glob}
+\sup_{s \in [-S, 0]} |E_-'(s)| = E_-'(0) \le k_0\coth(k_0 S) \le 1 + k_0 = \omega \qquad (k_0 \ge 1/2).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+\item By the maximum principle (proved in \Cref{lem:outer-half}(1) below), $E_+ \ge 0$, $E_+'' = V E_+ \ge 0$, and $E_+'(s) \le E_+'(S) \le 0$ on $[0, S]$, so $\sup_{[0,S]} |E_+'| = -E_+'(0)$. Let $F_0(s) := \sinh(k_0(S - s))/\sinh(k_0 S)$, solving $F_0'' = k_0^2 F_0$ with $F_0(0) = 1$ and $F_0(S) = 0$, and set $\delta := E_+ - F_0$. Since $\delta(0) = \delta(S) = 0$ and $\delta'' - k_0^2 \delta = (V(s) - k_0^2) E_+(s) \ge 0$, the maximum principle gives $\delta \le 0$ on $[0, S]$, hence
+\[
+0 \le E_+(s) \le F_0(s) = e^{-k_0 s}\frac{1 - e^{-2 k_0(S - s)}}{1 - e^{-2 k_0 S}} \le e^{-k_0 s}.
+\]
+Multiplying $\delta'' - k_0^2 \delta = (V - k_0^2) E_+$ by $F_0$ and integrating by parts over $[0, S]$ gives
+\[
+\int_0^S F_0(t)\bigl(V(t) - k_0^2\bigr) E_+(t)\,dt = \bigl[F_0 \delta' - F_0' \delta\bigr]_0^S = -\delta'(0),
+\]
+using $F_0'' = k_0^2 F_0$, $F_0(0) = 1$, and $F_0(S) = \delta(0) = \delta(S) = 0$. Since $V(t) - k_0^2 = k_n^2(e^{2t} - 1) \le k_0^2(e^{2t} - 1)$, for $k_0 > 1$ we obtain
+\begin{align*}
+-E_+'(0) = -F_0'(0) - \delta'(0)
+&\le k_0\coth(k_0 S) + k_0^2 \int_0^\infty \bigl(e^{-2(k_0 - 1)t} - e^{-2 k_0 t}\bigr)\,dt \\
+&= k_0\coth(k_0 S) + \frac{k_0}{2(k_0 - 1)},
+\end{align*}
+establishing \eqref{eq:whole-ap-ibp}. Dividing by $\omega = 1 + k_0$ and using $k_0/(1 + k_0) < 1$ on the first term yields the $k_0 \ge 2$ branch of \eqref{eq:whole-ap-glob}, which on $[2, \infty)$ is bounded above by $\coth(2\ln 2) + \frac{2}{2\cdot 1\cdot 3} = \frac{17}{15} + \frac{1}{3} = \frac{22}{15} < \frac{68}{45}$. For $k_0 \in [1/2, 2]$, upper-potential comparison with $G(s) := \sinh(2 k_0(S - s))/\sinh(2 k_0 S)$ (since $V(s) \le 4 k_0^2$ at $S = \ln 2$) gives $(G - E_+)'' - 4 k_0^2(G - E_+) = (4 k_0^2 - V) E_+ \ge 0$ with zero endpoints, so $G \le E_+$ and $-E_+'(0) \le -G'(0) = 2 k_0\coth(2 k_0 S)$. Since $u \mapsto u\coth u$ increases strictly and $\coth$ decreases strictly, on $[1/2, 1]$ we have $\frac{2 k_0\coth(2 k_0\ln 2)}{1 + k_0} \le \frac{2\coth(2\ln 2)}{3/2} = \frac{68}{45}$, and on $[1, 2]$ we have $\frac{2 k_0}{1 + k_0}\coth(2 k_0\ln 2) \le \frac{4}{3}\cdot\frac{17}{15} = \frac{68}{45} < \frac{18}{11}$ (the rational majorant hard-coded in \texttt{mpfr/tiers12\_iv.h} and \texttt{mpfr/ball\_l2\_iv.h}).
+\item On $A_- = [-S, 0]$, $0 < V(s) \le k_0^2$. The maximum principle yields $E_- \ge 0$, $E_-'' \ge 0$, and $E_-'(-S) \ge 0$, so $\sup_{[-S, 0]} |E_-'| = E_-'(0)$. Comparing with $G_-(s) := \sinh(k_0(s + S))/\sinh(k_0 S)$ gives $G_- \le E_-$ on $[-S, 0]$ and hence
+\[
+E_-'(0) \le G_-'(0) = k_0\coth(k_0 \ln 2) = k_0 + \frac{2 k_0}{4^{k_0} - 1} \le k_0 + 1 = \omega \qquad \forall k_0 \ge \frac{1}{2},
+\]
+because $f(k) := 4^k - 1 - 2k$ satisfies $f(1/2) = 0$, $f'(1/2) = 4\ln 2 - 2 > 0$, and $f''(k) = 4^k(\ln 4)^2 > 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Outer-Half Value and Derivative Bounds on $A_+$]\label{lem:outer-half}
+Let $S > 0$, $k_0 = \sqrt{m^2 + k_n^2} > 0$, $\omega = 1 + k_0$, and $\mu_+ := e^S k_0$. Let $E_+ \in C^2([0,S])$ solve $E_+'' = V E_+$ with $E_+(0) = 1$, $E_+(S) = 0$. Then:
+\begin{enumerate}
+\item $E_+(s) \ge 0$ and $E_+'(s) \le 0$ for all $s \in [0, S]$, and $\sup_{s \in [S/2, S]} |E_+'(s)| = -E_+'(S/2)$.
+\item For all $s \in [S/2, S]$,
+\begin{equation}\label{eq:outer-E}
+E_+(s) \le \frac{1}{2\cosh(k_0 S/2)} < e^{-k_0 S/2}.
+\end{equation}
+\item The outer-half derivative satisfies
+\begin{equation}\label{eq:outer-Ep}
+\sup_{s \in [S/2, S]} |E_+'(s)| \le \frac{\mu_+ \coth(\mu_+ S/2)}{2\cosh(k_0 S/2)}.
+\end{equation}
+\item For intervals $0 < k_{\mathrm{lo}} \le k_0 \le k_{\mathrm{hi}}$ and $0 < S_{\mathrm{lo}} \le S \le S_{\mathrm{hi}}$ with $t_{\mathrm{hi}} \ge e^{S_{\mathrm{hi}}} k_{\mathrm{hi}}$, the interval expression
+\[
+\frac{t_{\mathrm{hi}}\coth(t_{\mathrm{hi}} S_{\mathrm{lo}}/2)}{2\cosh(k_{\mathrm{lo}} S_{\mathrm{lo}}/2)(1 + k_{\mathrm{lo}})^{3/2}}
+\]
+is a rigorous upper bound on $\sup_{[S/2, S]} |E_+'| / \omega^{3/2}$.
+\item For any fixed $S > 0$, $B_{\mathrm{out}}(k_0) := \frac{e^S k_0 \coth(e^S k_0 S/2)}{2\cosh(k_0 S/2)(1+k_0)^{3/2}}$ is strictly decreasing on $[2, \infty)$; in particular, its value at $K_N = 10$ bounds the entire tail $k_0 \ge 10$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+On $[0, S]$, $1 \le e^{2s} \le e^{2S}$ yields $0 < k_0^2 \le V(s) \le e^{2S} k_0^2 = \mu_+^2$.
+\begin{enumerate}
+\item If $\min_{[0,S]} E_+ < 0$, an interior minimum $s_* \in (0,S)$ would satisfy $E_+(s_*) < 0$ and $E_+''(s_*) \ge 0$, contradicting $E_+''(s_*) = V(s_*) E_+(s_*) < 0$. Hence $E_+ \ge 0$ and $E_+'' = V E_+ \ge 0$ on $[0,S]$, so $E_+'$ is nondecreasing. Since $E_+(s) \ge 0 = E_+(S)$ for $s < S$, we have $E_+'(S) \le 0$, so $E_+'(s) \le E_+'(S) \le 0$ on $[0,S]$ and $\sup_{[S/2, S]} |E_+'| = -E_+'(S/2)$.
+\item Set $F_0(s) := \sinh(k_0(S - s))/\sinh(k_0 S)$, solving $F_0'' = k_0^2 F_0$ with $F_0(0)=1$, $F_0(S)=0$. Then $\delta(s) := E_+(s) - F_0(s)$ vanishes at both endpoints and satisfies $\delta'' - k_0^2 \delta = (V - k_0^2) E_+ \ge 0$, so $\delta \le 0$ by the maximum principle. Monotonicity of $E_+$ yields
+\[
+E_+(s) \le E_+(S/2) \le F_0(S/2) = \frac{\sinh(k_0 S/2)}{\sinh(k_0 S)} = \frac{1}{2\cosh(k_0 S/2)} < e^{-k_0 S/2} \qquad \forall s \in [S/2, S].
+\]
+\item On $[S/2, S]$, define $G_{\mathrm{out}}(s) := E_+(S/2)\sinh(\mu_+(S-s))/\sinh(\mu_+ S/2) \ge 0$, solving $G_{\mathrm{out}}'' = \mu_+^2 G_{\mathrm{out}}$ with $G_{\mathrm{out}}(S/2) = E_+(S/2)$ and $G_{\mathrm{out}}(S) = 0$. Setting $\tilde{\delta} := G_{\mathrm{out}} - E_+$ gives $\tilde{\delta}(S/2) = \tilde{\delta}(S) = 0$ and $\tilde{\delta}'' - \mu_+^2 \tilde{\delta} = (\mu_+^2 - V)E_+ \ge 0$, so $\tilde{\delta} \le 0$, i.e., $G_{\mathrm{out}} \le E_+$ on $[S/2, S]$ with equality at $S/2$. Taking right-hand difference quotients at $S/2$ gives $G_{\mathrm{out}}'(S/2) \le E_+'(S/2) \le 0$, so by (1) and (2),
+\[
+\sup_{s \in [S/2, S]} |E_+'(s)| = -E_+'(S/2) \le -G_{\mathrm{out}}'(S/2) = E_+(S/2)\,\mu_+\coth(\mu_+ S/2) \le \frac{\mu_+\coth(\mu_+ S/2)}{2\cosh(k_0 S/2)}.
+\]
+\item Writing $\Phi_{\mathrm{out}}(t,S) := t\coth(t S/2) = \frac{2}{S}(\zeta\coth\zeta)$ with $\zeta = t S/2 > 0$, we have $\frac{d}{d\zeta}(\zeta\coth\zeta) = \frac{\sinh(2\zeta) - 2\zeta}{2\sinh^2\zeta} > 0$, so $\Phi_{\mathrm{out}}$ increases strictly in $t$ (and $\partial_S \Phi_{\mathrm{out}} = -t^2/(2\sinh^2(t S/2)) < 0$, so $\Phi_{\mathrm{out}}$ decreases strictly in $S$), while $2\cosh(k_0 S/2)$ and $(1+k_0)^{3/2}$ increase strictly in $(k_0, S)$.
+\item Factor $B_{\mathrm{out}}(k_0) = \frac{e^S}{2} f_1(k_0) f_2(k_0) f_3(k_0)$ with $f_1(k) = k/(1+k)^{3/2}$, $f_2(k) = \coth(e^S S k/2)$, and $f_3(k) = 1/\cosh(k S/2)$. All three factors are positive on $[2,\infty)$, $f_2$ and $f_3$ decrease strictly, and $f_1'(k) = (2-k)/(2(1+k)^{5/2}) \le 0$ for $k \ge 2$. Hence $B_{\mathrm{out}}'(k_0) < 0$ on $[2,\infty)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Opposite-face extension bounds and Duhamel attenuation}
+
+\begin{lemma}[Wall and Core Opposite-Face Extensions and Attenuation]\label{lem:opp-face}
+Let $(m,n) \in \Z^2 \setminus \{(0,0)\}$, $S = \ln 2$, and $0 < \Reff \le 2$ (so $k_0 \ge 1/2$, $\omega \ge 3/2$, and $\mu := \sqrt{m^2 + k_n^2/4} \ge k_0/2 \ge 1/4$ on $A_- = [-S, 0]$).
+\begin{enumerate}
+\item On $A_+ = [0, S]$, the extension $E_+'' = V E_+$, $E_+(0)=1$, $E_+(S)=0$ satisfies $|E_+'(S)|/\omega \le \frac{k_0}{\omega\sinh(k_0 S)} \le \frac{1}{3\sinh(S/2)} \approx 0.942809$ (here and below, decimal values preceded by $\approx$ are informational nearest displays, whereas certified bounds use the closed forms or directed-rounded intervals).
+\item On $A_- = [-S, 0]$, the extension $E_-'' = V E_-$, $E_-(0)=1$, $E_-(-S)=0$ satisfies
+\begin{equation}\label{eq:vopp-minus}
+\frac{|E_-'(-S)|}{\omega} \le \frac{\mu}{\omega\sinh(\mu S)} \le \frac{1}{6\sinh(S/4)} \approx 0.957000.
+\end{equation}
+\item Nontrivial homogeneous solutions of $u'' = V u$ satisfy $|u(S)|/|u(0)| \le 1/\cosh(k_0 S)$ on $A_+$ whenever $u'(S) = 0$, and satisfy $|u'(-S)|/|u'(0)| \le 1/\cosh(\mu S)$ on $A_-$ whenever $u'(-S) = \lambda_{\mathrm{core}} u(-S)$ with $\lambda_{\mathrm{core}} \ge 0$, or $u(-S) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (1) follows from $0 \le E_+(s) \le F_0(s)$ in the proof of \Cref{lem:whole-annulus}(1) as $s \to S^-$ (since $E_+(S) = F_0(S) = 0$, giving $0 \le -E_+'(S) \le -F_0'(S) = k_0/\sinh(k_0 S)$) and monotonicity of $t/\sinh(tS)$ and $1/(1+k_0)$. For (2), $V(s) \ge \mu^2$ on $[-S, 0]$ implies $0 \le E_-(s) \le F_-(s) := \sinh(\mu(s+S))/\sinh(\mu S)$, whence $0 \le E_-'(-S) \le F_-'(-S) = \mu/\sinh(\mu S)$; evaluating at $\mu = 1/4$, $\omega = 3/2$ gives \eqref{eq:vopp-minus}. For (3), on $A_+$ normalizing $u(S) = 1$, $u'(S) = 0$, the difference $\delta_+ := u - \cosh(k_0(S-s))$ satisfies $\delta_+(S) = \delta_+'(S) = 0$ and $\delta_+'' - k_0^2 \delta_+ = (V - k_0^2) u \ge 0$, giving $u(0) \ge \cosh(k_0 S)$. On $A_-$, if $u'(-S) = 0$ (when $\lambda_{\mathrm{core}} = 0$) then $|u'(-S)|/|u'(0)| = 0 < 1/\cosh(\mu S)$; otherwise normalizing $u'(-S) = 1$ with $u(-S) \ge 0$ and integrating $u'' = V u \ge \mu^2 u$ forward from $-S$ yields $u'(s) \ge \cosh(\mu(s+S))$ and hence $u'(0) \ge \cosh(\mu S)$.
+\end{proof}
+
+\begin{remark}
+Applying the $A_+$ constant $1/(3\sinh(S/2)) \approx 0.942809$ at the $A_-$ core face would be invalid: at mode $(0,1)$ ($k_0 = 1/2$, $\mu = 1/4$, $S = \ln 2$), the exact Bessel Wronskian gives
+\[
+\frac{|E_-'(-S)|}{\omega} = \frac{2/3}{I_0(1/2)K_0(1/4) - K_0(1/2)I_0(1/4)} \approx 0.951773 > \frac{1}{3\sinh(S/2)}.
+\]
+The $\mu$-comparison bound \eqref{eq:vopp-minus} strictly covers all modes on $A_-$ in both the Track 1A Piola module (\texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak piola32.py}) and the full-amplitude certifiers in Track 1B and Track 2 (\texttt{dyadic\_\allowbreak tiers12.py}, \texttt{ball\_l2\_iv.h}, and \texttt{tiers12\_iv.h}).
+\end{remark}
+
+\subsection{Bochner \texorpdfstring{$H^2_s$}{H2s} regularity and core-face trace inequalities}
+
+\begin{proposition}[Bochner Elliptic Regularity and $s = 0$ Traces]\label{prop:bochner}
+On $A_\pm$ ($A_+ = [0,S]$ or $A_- = [-S,0]$ with $S = \ln 2$), let $(m,n) \in \Z^2 \setminus \{(0,0)\}$ and $\mu := \inf_{A_\pm} \sqrt{V(s)}$ ($\mu = k_0$ on $A_+$; $\mu = \sqrt{m^2 + k_n^2/4}$ on $A_-$). For $-u'' + V u = f$ under homogeneous boundary conditions satisfying $u(0)u'(0) = 0$ at $s = 0$ (i.e., either $u(0) = 0$ or $u'(0) = 0$), together with $u(S)u'(S) = 0$ on $A_+$ or either $u(-S) = 0$ or $u'(-S) = \lambda_{\mathrm{core}} u(-S)$ ($\lambda_{\mathrm{core}} \ge 0$) on $A_-$,
+\begin{equation}\label{eq:Cbf}
+\|u\|_{H^2_s} \le C_{\mathrm{bf}}(\mu)\|f\|_{L^2(A_\pm)},
+\quad
+C_{\mathrm{bf}}(\mu) :=
+\begin{cases}
+\min\!\bigl(\sqrt{2(1 + 2/\mu^2)},\, (1 - \sqrt{2}/\mu)^{-1/2}\bigr), & \mu > \sqrt{2}, \\
+\sqrt{2(1 + 2/\mu^2)}, & 0 < \mu \le \sqrt{2}.
+\end{cases}
+\end{equation}
+In addition, for any $u \in H^2(A_\pm)$ with $\mu_{m1} := \max(1, \mu)$, the pointwise and $s = 0$ interface traces (\textnormal{\texttt{mpfr/ode\_bessel\_iv.h}}) satisfy
+\begin{gather*}
+\sup_{s\in A_\pm}|m u(s)| \le C_{u_t,\infty}\|u\|_{H^2_s}, \qquad
+\sup_{s\in A_\pm}|u'(s)| \le C_{u_s,\infty}(A_\pm)\|u\|_{H^2_s}, \\
+\sqrt{\omega}|u'(0)| \le C_{\mathrm{tr0},u_s}(A_\pm)\|u\|_{H^2_s}, \qquad
+\sqrt{\omega}|m u(0)|,\; \sqrt{\omega}|k_n u(0)| \le C_{\mathrm{tr0},u_t}(A_\pm)\|u\|_{H^2_s},
+\end{gather*}
+where
+\begin{align*}
+C_{u_t,\infty} &:= \sqrt{\frac{1}{\sqrt{2}\,\mu_{m1}} + \frac{1}{S\mu_{m1}^2}}, &
+C_{u_s,\infty}(A_\pm) &:= \sqrt{\frac{1}{\sqrt{2}\,\mu} + \frac{1}{2 S \mu^2}}, \\
+C_{\mathrm{tr0},u_s}(A_+) &:= \sqrt{\frac{\omega}{k_0}\left(\frac{1}{\sqrt{2}} + \frac{1}{2 S k_0}\right)}, &
+C_{\mathrm{tr0},u_t}(A_+) &= C_{\mathrm{tr0},u_p}(A_+) := \sqrt{\frac{\omega}{k_0}\left(\frac{1}{\sqrt{2}} + \frac{1}{S k_0}\right)}, \\
+C_{\mathrm{tr0},u_s}(A_-) &:= \sqrt{\frac{4\omega}{3 k_0}\left(\frac{1}{\sqrt{2}} + \frac{1}{k_0}\right)}, &
+C_{\mathrm{tr0},u_t}(A_-) &= C_{\mathrm{tr0},u_p}(A_-) := \sqrt{\frac{\omega}{k_0}\left(\frac{8}{7\sqrt{2}} + \frac{24}{7\mu}\right)},
+\end{align*}
+writing $C_{\mathrm{tr0},\bullet}^{\mathrm{glob}}(A_\pm)$ for their maxima over $k_0 \ge 1/2$ (attained at $k_0 = \mu = 1/2$ on $A_+$ and $(k_0,\mu) = (1/2, 1/4)$ on $A_-$). Moreover, homogeneous solutions of $u'' = V u$ satisfy $\|u\|_{H^2_s} \le C_{\mathrm{bF,int}}(A_+)\sqrt{\omega}|u'(0)|$ ($u'(S)=0$ on $A_+$), $\|u\|_{H^2_s} \le C_{\mathrm{bF,opp}}(A_+)\sqrt{\omega}|u'(S)|$ ($u'(0)=0$ on $A_+$), and $\|u\|_{H^2_s} \le C_{\mathrm{bF,opp}}(A_-)\sqrt{\omega}|F_a|$ on $A_-$ whenever $u'(0) = 0$ and $u'(-S) - \alpha u(-S) = F_a$ with $\alpha = 0$ (shell-core Neumann data) or $\alpha = \alpha_0(m,n) \ge 0$ (inhomogeneous solid-core Robin residual), with $C_{\mathrm{bF,opp}}(A_+)^2 := 8\coth(k_0 S)$ and (omitting the second branch whenever its denominator is nonpositive)
+\begin{align*}
+C_{\mathrm{bF,int}}(A_+)^2 &:= \min\!\left(\Bigl(2 + \frac{4}{k_0\omega}\Bigr)\coth(k_0 S) + \frac{2}{\omega}\coth^2(k_0 S),\; \frac{2\coth(k_0 S)}{1 - \sqrt{2}/k_0}\right), \\
+C_{\mathrm{bF,opp}}(A_-)^2 &:= \min\!\left(\Bigl(4 + \frac{8}{k_0\omega}\Bigr)\coth(\mu S) + \frac{2}{\omega}\coth^2(\mu S),\; \frac{4\coth(\mu S)}{1 - \sqrt{2}/\mu}\right).
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Expanding $(-u'' + V u)^2 = (u'')^2 + V^2 u^2 - 2 V u u''$ and integrating by parts gives the Bochner identity
+\begin{equation}\label{eq:bochner-id}
+\|f\|_{L^2}^2 = \|u\|_{H^2_s}^2 + 2\int_{A_\pm} V'(s) u(s) u'(s)\,ds - \bigl[2 V u u'\bigr]_{\partial A_\pm},
+\end{equation}
+where $-[2 V u u']_{\partial A_\pm} \ge 0$ under all stated homogeneous boundary conditions. Since $0 \le V' \le 2 V$:
+\begin{itemize}
+\item \emph{Regime 1 ($\mu > \sqrt{2}$).} Young's inequality gives
+\[
+2 V' |u|\,|u'| \le 4 V |u|\,|u'| = 2\sqrt{2}\,V^{-1/2}(V|u|)(\sqrt{2 V}|u'|) \le \frac{\sqrt{2}}{\mu}\bigl(V^2 u^2 + 2 V (u')^2\bigr),
+\]
+so $(1 - \sqrt{2}/\mu)\|u\|_{H^2_s}^2 \le \|f\|_{L^2}^2$.
+\item \emph{Regime 2 (all $\mu > 0$).} Testing $-u'' + V u = f$ against $u$ with $-[u u']_{\partial A_\pm} \ge 0$ gives $\|u'\|_{L^2}^2 + \mu^2\|u\|_{L^2}^2 \le \|f\|_{L^2}\|u\|_{L^2}$, and completing the square yields $\|u'\|_{L^2}^2 \le \|f\|_{L^2}\|u\|_{L^2} - \mu^2\|u\|_{L^2}^2 \le \|f\|_{L^2}^2 / (4\mu^2)$. Applying Young's inequality $2|V' u u'| \le 4 V|u|\,|u'| \le \frac{1}{2} V^2 u^2 + 8 (u')^2$ inside \eqref{eq:bochner-id} yields
+\[
+\frac{1}{2}\|u\|_{H^2_s}^2 \le \|u\|_{H^2_s}^2 - \frac{1}{2}\int_{A_\pm} V^2 u^2\,ds \le \|f\|_{L^2}^2 + 8\|u'\|_{L^2}^2 \le \left(1 + \frac{2}{\mu^2}\right)\|f\|_{L^2}^2,
+\]
+proving \eqref{eq:Cbf}.
+\end{itemize}
+For pointwise and trace bounds, the one-dimensional averaged Fundamental Theorem of Calculus (FTC) states that for any $g \in H^1([a,b])$ ($b-a=S$) and $s_0 \in [a,b]$,
+\begin{equation}\label{eq:1d-ftc}
+g(s_0)^2 \le \frac{1}{S}\int_a^b g(s)^2\,ds + 2\int_a^b |g(s)|\,|g'(s)|\,ds.
+\end{equation}
+For $C_{u_t,\infty}$, $m = 0$ is trivial, while $|m| \ge 1$ ensures $m^2 \le V(s)$ and $V(s) \ge \max(1,\mu)^2 = \mu_{m1}^2$; applying \eqref{eq:1d-ftc} to $g = m u$ with $m^2 u^2 \le \mu_{m1}^{-2} V^2 u^2$ and $2 m^2 |u||u'| \le (\sqrt{2}\mu_{m1})^{-1}(V^2 u^2 + 2 V(u')^2)$ yields $C_{u_t,\infty}$, and $g = u'$ yields $C_{u_s,\infty}(A_\pm)$ and $C_{\mathrm{tr0},u_s}(A_+)$, while $g = k_0 u$ on $A_+$ ($V \ge k_0^2$, $|m|, |k_n| \le k_0$) yields $C_{\mathrm{tr0},u_t}(A_+)$. On $A_- = [-S, 0]$ at $S = \ln 2$, we have $V(s) \ge e^{2s} k_0^2$ and $\sqrt{V(s)} \ge \mu$. For $C_{\mathrm{tr0},u_s}(A_-)$, integrating $(\chi_2(s) k_0 u'(s)^2)'$ with $\chi_2(s) := (e^{2s} - 1/4)/(3/4)$ ($\chi_2(0)=1$, $\chi_2(-S)=0$, $\chi_2' = \frac{8}{3} e^{2s}$, $\chi_2 \le \frac{4}{3} e^{2s} \le \frac{4}{3} e^s$) uses $e^{2s} k_0 \le V/k_0$ and $\chi_2 k_0 \le \frac{4}{3}\sqrt{V}$ to give $k_0 u'(0)^2 \le \frac{4}{3}(\frac{1}{\sqrt{2}} + \frac{1}{k_0})\|u\|_{H^2_s}^2$. Likewise, for $C_{\mathrm{tr0},u_t}(A_-) = C_{\mathrm{tr0},u_p}(A_-)$, setting $\chi_3(s) := (e^{3s} - 1/8)/(7/8)$ ($\chi_3(0)=1$, $\chi_3(-S)=0$, $\chi_3' = \frac{24}{7} e^{3s}$, $\chi_3 \le \frac{8}{7} e^{3s}$) and using $e^{3s} k_0^3 \le V(s)^{3/2} \le V(s)^2/\mu$ gives
+\[
+k_0^3 u(0)^2 = \int_{-S}^0 \bigl(\chi_3'(s) k_0^3 u^2 + 2\chi_3(s) k_0^3 u u'\bigr)\,ds
+\le \int_{-S}^0 \!\left(\frac{24}{7\mu} V^2 u^2 + \frac{8}{7\sqrt{2}}\bigl(V^2 u^2 + 2 V (u')^2\bigr)\right)ds,
+\]
+yielding the $8/7$ and $24/7$ constants after multiplying by $\omega/k_0$.
+
+Finally, for homogeneous solutions of $u'' = V u$ ($f = 0$), integrating $2\int_a^b V' u u'\,ds = [V' u^2]_a^b - \int_a^b V'' u^2\,ds$ by parts in \eqref{eq:bochner-id} yields $\|u\|_{H^2_s}^2 = [2 V u u' - V' u^2]_a^b + \int_a^b V'' u^2\,ds$ with $V'' = 2 V' \le 4 V$. On $A_+ = [0,S]$ with $u'(0) = F_{\mathrm{int}}$ and $u'(S) = 0$, Riccati comparison gives $\lambda_+^{\mathrm{DN}} = -u'(0)/u(0) \ge k_0\tanh(k_0 S)$, so $-u(0)u'(0) = \int_0^S ((u')^2 + V u^2)\,ds \le \frac{\coth(k_0 S)}{k_0} F_{\mathrm{int}}^2$ and $u(0)^2 \le \frac{\coth^2(k_0 S)}{k_0^2} F_{\mathrm{int}}^2$; dropping $-V'(S)u(S)^2 \le 0$ and using $V(0) = k_0^2$, $V'(0) \le 2 k_0^2$, and $\int_0^S V'' u^2\,ds \le -4 u(0)u'(0)$ yields the first branch of $C_{\mathrm{bF,int}}(A_+)^2$. For $u'(0) = 0$ and $u'(S) = F_b$ on $A_+$, $V(s) \le 4 k_0^2$ and $u'' = V u$ give directly $\|u\|_{H^2_s}^2 = \int_0^S (2 V(u')^2 + 2 V^2 u^2)\,ds \le 8 k_0^2 \int_0^S ((u')^2 + V u^2)\,ds = 8 k_0^2 u(S)u'(S) \le 8 k_0\coth(k_0 S) F_b^2 < 8\omega\coth(k_0 S) F_b^2$, proving $C_{\mathrm{bF,opp}}(A_+)^2$. On $A_- = [-S,0]$ with $u'(0) = 0$ and $u'(-S) - \alpha u(-S) = F_a$ ($\alpha \ge 0$), let $\psi_{\mathrm{opp}}$ solve $\psi_{\mathrm{opp}}'' = V\psi_{\mathrm{opp}}$ with $\psi_{\mathrm{opp}}(0) = 1$, $\psi_{\mathrm{opp}}'(0) = 0$; backward Riccati comparison of $y := -\psi_{\mathrm{opp}}'/\psi_{\mathrm{opp}}$ against $\mu\tanh(\mu|s|)$ gives $\lambda_{\mathrm{opp}} := -\psi_{\mathrm{opp}}'(-S)/\psi_{\mathrm{opp}}(-S) \ge \mu\tanh(\mu S) > 0$. Writing $u = \sigma\psi_{\mathrm{opp}}$ gives $F_a = -\sigma\psi_{\mathrm{opp}}(-S)(\lambda_{\mathrm{opp}} + \alpha)$, so $\alpha \ge 0$ enforces $|u(-S)| = |F_a|/(\lambda_{\mathrm{opp}} + \alpha) \le \frac{\coth(\mu S)}{\mu}|F_a|$ and $-u(-S)u'(-S) = \frac{\lambda_{\mathrm{opp}}}{(\lambda_{\mathrm{opp}} + \alpha)^2}F_a^2 \le \frac{\coth(\mu S)}{\mu}F_a^2$; dropping $-V'(0)u(0)^2 \le 0$ and using $V(-S) = \mu^2 \le k_0^2$, $k_0/\mu \le 2$, $V'(-S) \le 2\mu^2$, and $\int_{-S}^0 V'' u^2\,ds \le -4 u(-S)u'(-S)$ yields the first branch of $C_{\mathrm{bF,opp}}(A_-)^2$, and Regime 1 applied to \eqref{eq:bochner-id} at $f = 0$ yields both second branches.
+\end{proof}
+
+\begin{lemma}[$A_-$ Core-Face Trace Inequalities at $s = -S$]\label{lem:core-traces}
+On $A_- = [-S, 0]$ ($S = \ln 2$, $\Reff \le 2$), let $u \in H^2([-S, 0])$ for any $(m,n) \neq (0,0)$ with $\mu = \sqrt{m^2 + k_n^2/4} \ge \max(k_0/2, 1/4)$. Then:
+\begin{enumerate}
+\item Normal derivative trace: $\sqrt{\omega}\,|u'(-S)| \le 2\, C_{\mathrm{tr0}, u_s}(A_-)\,\|u\|_{H^2_s}$, where, from \Cref{prop:bochner},
+\[
+C_{\mathrm{tr0}, u_s}(A_-) = \sqrt{\frac{\omega}{k_0}\left(\frac{4}{3\sqrt{2}} + \frac{4}{3 k_0}\right)}.
+\]
+\item Poloidal trace:
+\[
+\sqrt{\omega}\,|m u(-S)| \le \sqrt{\frac{3}{S} + \frac{3}{\sqrt{2}}}\,\|u\|_{H^2_s} \approx 2.5396\,\|u\|_{H^2_s} \le C_{\mathrm{tr0}, u_t}^{\mathrm{glob}}(A_-)\,\|u\|_{H^2_s} \approx 6.6005\,\|u\|_{H^2_s}.
+\]
+\item Toroidal trace:
+\begin{align}\label{eq:core-kn-trace}
+\sqrt{\omega}\,|k_n u(-S)|
+&\le 2\sqrt{(1 + 2\mu)\left(\frac{1}{S\mu^2} + \frac{1}{\sqrt{2}\,\mu}\right)}\,\|u\|_{H^2_s} \nonumber\\
+&\le 2\sqrt{\frac{3}{2}\left(\frac{16}{S} + 2\sqrt{2}\right)}\,\|u\|_{H^2_s} \approx 12.468732\,\|u\|_{H^2_s}.
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), \eqref{eq:1d-ftc} applied to $g = u'$ with $V \ge \mu^2$ gives
+\[
+u'(-S)^2 \le \left(\frac{1}{2 S \mu^2} + \frac{1}{\sqrt{2}\,\mu}\right)\int_{-S}^0 \bigl((u'')^2 + 2\mu^2(u')^2\bigr)\,ds
+\le \frac{1}{k_0}\left(\frac{2}{S k_0} + \sqrt{2}\right)\|u\|_{H^2_s}^2,
+\]
+since $\mu \ge k_0/2$. Comparing term by term against $4 C_{\mathrm{tr0},u_s}(A_-)^2/\omega = \frac{4}{k_0}(\frac{4}{3\sqrt{2}} + \frac{4}{3 k_0})$ gives $\frac{2}{\ln 2} \approx 2.8854 < \frac{16}{3}$ and $\sqrt{2} < \frac{16}{3\sqrt{2}}$, proving (1).
+
+For (2), $m = 0$ is trivial. When $|m| \ge 1$, we have $\mu \ge 1$ and $m^2 \le \mu^2 \le V(s)$, so \eqref{eq:1d-ftc} gives $m^2 u(-S)^2 \le \bigl(\frac{1}{S\mu^2} + \frac{1}{\sqrt{2}\mu}\bigr)\|u\|_{H^2_s}^2$. Multiplying by $\omega = 1 + k_0 \le 1 + 2\mu$ yields
+\[
+\omega m^2 u(-S)^2 \le \left(\frac{1}{S\mu^2} + \left(\frac{2}{S} + \frac{1}{\sqrt{2}}\right)\frac{1}{\mu} + \sqrt{2}\right)\|u\|_{H^2_s}^2,
+\]
+which decreases strictly in $\mu > 0$. Evaluating at $\mu = 1$ gives $\sqrt{3/S + 3/\sqrt{2}} \approx 2.5396$, strictly below the global constant $C_{\mathrm{tr0},u_t}^{\mathrm{glob}}(A_-) = \sqrt{3(96/7 + 4\sqrt{2}/7)} \approx 6.6005$ attained at $(k_0, \mu) = (1/2, 1/4)$.
+
+For (3), applying \eqref{eq:1d-ftc} to $g = u$ with $V \ge \mu^2$ gives $u(-S)^2 \le \bigl(\frac{1}{S\mu^4} + \frac{1}{\sqrt{2}\mu^3}\bigr)\|u\|_{H^2_s}^2$. Using $k_n^2 \le 4\mu^2$ and $\omega \le 1 + 2\mu$ produces the middle expression of \eqref{eq:core-kn-trace}, which decreases strictly in $\mu > 0$; evaluating at $\mu = 1/4$ gives the global bound used in \texttt{mpfr/tier3\_exact\_iv.h}.
+\end{proof}
+
+\section{Three-tier exhaustive contraction and cancellation-free rounding}\label{sec:contraction}
+
+Given a finite Fourier--Chebyshev witness $(\tilde{\eta}, \tilde{u}_+, \tilde{u}_-)$, we certify the Newton--Kantorovich map $T(v) := v - D_0^{-1} F(\tilde{\eta} + v)$ on closed balls $B_r(0) := \{v \in E : \|v\|_E \le r\} \subset E$ satisfying the domain guard $C_{\mathrm{inv}} r \le r_{\mathrm{guard}} := 10^{-5}$ via:
+\begin{enumerate}
+\item Residual bound $\|T(0)\|_E = \|F(\tilde{\eta})\|_{1/2} \le \delta_0$ (computed in 192-bit Chebyshev--Wiener and sparse Fourier--Chebyshev algebra with zero point sampling, propagating bulk, interface, wall, and core residuals into certified potential-error bounds $\|u_\pm(\tilde{\eta}) - \tilde{u}_\pm\|_{B_0} \le \mathrm{rem}_{B_0,\pm}$);
+\item Linearized contraction bound $\|DT(0)\|_{E \to E} \le \kappa_0 < 1$, where
+\[
+\|DT(0)\|_{E \to E} = \sup_{(m,n)\in\Lambda_+} \frac{\|D_0^{-1} DF(\tilde{\eta})[e_{m,n}] - e_{m,n}\|_E}{\|e_{m,n}\|_E};
+\]
+\item Ball Lipschitz bound $\|DT(v_1) - DT(v_2)\|_{E \to E} \le L_2 \|v_1 - v_2\|_E$ for all $v_1, v_2 \in B_r(0)$ (computed from first-principles Fr{\'e}chet second derivatives in \texttt{mpfr/ball\_l2\_iv.h}, together with the mean-pressure Lipschitz bound $|\Delta p(\tilde{\eta}+v_1) - \Delta p(\tilde{\eta}+v_2)| \le L_{\Delta p}\|v_1 - v_2\|_E$ on $B_r(0)$).
+\end{enumerate}
+Setting the Track 2 trial radius $r_E := 2\delta_0 / (1 - \kappa_0)$, Banach contraction closure on any ball $B_r(0)$ ($0 < r \le r_E$, $C_{\mathrm{inv}} r \le r_{\mathrm{guard}}$) follows once
+\begin{equation}\label{eq:banach-closure}
+T_{\mathrm{self}}(r) := \delta_0 + \kappa_0 r + \tfrac{1}{2} L_2 r^2 < r
+\qquad \text{and} \qquad
+K_{\mathrm{lip}}(r) := \kappa_0 + L_2 r < 1.
+\end{equation}
+
+\subsection{Three-tier partition of \texorpdfstring{$\Z^2 \setminus \{(0,0)\}$}{Z2 minus (0,0)}}
+
+In all three witnesses, \texttt{is\_main\_mode} (\Cref{tab:app-codemap}) partitioned active bulk harmonics into a low-frequency main set with wavenumber $k_b := |k| \le 13/4$ (equivalently $\omega(k) \le 17/4$) and a high-frequency remainder ($k_b > 13/4$, such as the second-order harmonic $(4,2)$ with $k_0 = \sqrt{17} \approx 4.123$, accumulated into the \texttt{*\_hi} witness norms). A \emph{single-beat} interaction convolves an incoming perturbation mode $k_{\mathrm{in}}$ once either with a main witness harmonic $k_b \le 13/4$ or with pure first-order toroidal curvature ($\cos\theta$ or $\sin\theta$, mode $(1,0)$ with $|(1,0)| = 1 \le 13/4$, entering via $\rho_1$, $\rho_{0,1}$, and $D_{\theta,0}$), landing at $|k_{\mathrm{out}}| \ge |k_{\mathrm{in}}| - 13/4$; conversely, the \emph{multi-beat} global channel ($k_0 \ge 1/2$, $\mu \ge 1/4$; \Cref{tab:app-codemap}) receives \emph{every} interaction with a high-frequency witness remainder mode ($k_b > 13/4$) and \emph{every} curvature--witness or multi-shift product ($\rho_{m1} h_{t0}$, $\rho_1(e^{h_0}-1)$, $\rho_{m1} h_{s0}$, $D_\theta - D_{\theta,0}$, $\mathrm{irho}_{m1} e^{2h_0}$, and their boundary-face counterparts). To certify $\kappa_0 = \sup_{(m,n) \in \Lambda_+} \kappa_{m,n} < 1$ exhaustively over $\Lambda_+$ without losing sharpness on low resonant modes, we partition $\Lambda_+$ at $K_N = 10$ (see \Cref{fig:tiers}):
+\begin{itemize}
+\item \textbf{Tier 1 (infinite tail $k_0 \ge 10$, including the six modes with exact $k_0 = 10$):} On $A_-$, where $\mu = \sqrt{m^2 + k_n^2/4}$ is direction-dependent, Tier 1 substitutes the isotropic lower bound $\mu \ge k_0/2$ (setting $\mu_{\mathrm{in}} := K_N/2 = 5$ and $\mu_{\mathrm{out}} := K_{\mathrm{out}}/2 = 27/8$, with $K_{\mathrm{out}} := K_N - 13/4 = 27/4$; \Cref{tab:app-codemap}). As itemized in \Cref{tab:tier1-tail}, every $k_{\mathrm{in}}$- and $k_{\mathrm{out}}$-dependent factor of \texttt{eval\_analytic\_contraction\_bound} is assembled solely by nonnegative additions and multiplications (since all seven multi-beat remainders of \Cref{prop:pos-rem} eliminate non-constant subtractions) from scalar majorants that are nonincreasing on $[K_N, \infty)$ (respectively $[K_{\mathrm{out}}, \infty)$), so a single evaluation at $k_0 = 10$ yields a rigorous upper bound $\kappa_{\mathrm{tail}}$ over all $k_0 \ge 10$.
+\item \textbf{Tier 2 (per-mode analytic Bochner bound on $k_0 < 10$):} For $\Reff = 2$, there are exactly $308$ canonical modes in $\Lambda_+$ with $k_0 < 10$. Each was evaluated individually using exact per-mode $(k_0, \mu)$ Bochner constants, exact per-mode minimum single-beat output floors $(k_{\mathrm{out}}, \mu_{\mathrm{out}})$ over active main harmonics (plus $(1,0)$ when $\kap > 0$), and untamed $\ell^1_{1/2}$ face weights.
+\item \textbf{Tier 3 (exact all-orders linearized boundary value problem (BVP) on routed modes):} Every mode among the $308$ whose Tier 2 bound exceeded the routing threshold $0.70$ ($13$ modes in \Cref{thm:straight}(a), $36$ in \Cref{thm:straight}(b), and $43$ in \Cref{thm:curved}) was certified by solving the full linearized bulk--interface BVP directly in 192-bit Chebyshev--Fourier arithmetic (\texttt{mpfr/tier3\_exact\_iv.h}; \Cref{tab:app-codemap}), certifying the residual a posteriori via global Bochner constants (including \Cref{lem:core-traces}(3) at the core face), and evaluating the exact linearized surface pressure jump without truncating any first-order or curvature term.
+\end{itemize}
+In \Cref{tab:main-results}, the infinite-tail bound $\kappa_{\mathrm{tail}}$ is the binding component of $\kappa_0 = \max(\kappa_{\mathrm{tail}}, \kappa_{\mathrm{T2}}, \kappa_{\mathrm{T3}})$ for \Cref{thm:straight}(b) and \Cref{thm:curved}, whereas the Tier 2 analytic bound $\kappa_{\mathrm{T2}} = 0.68030 > \kappa_{\mathrm{tail}} = 0.37245$ is binding for \Cref{thm:straight}(a). For the $13$, $36$, and $43$ low modes whose Tier 2 analytic bounds exceeded the $0.70$ routing threshold, Tier 3 replaces those coarse upper bounds with exact all-orders linearized BVP upper bounds ($\kappa_{\mathrm{T3}} \le 0.00574$, $0.01216$, and $0.00697$, respectively).
+
+\begin{table}[t]
+\centering
+\caption{Scalar tail majorants, evaluation cutoffs ($K_N = 10$, $\mu_{\mathrm{in}} = 5$; single-beat output $K_{\mathrm{out}} = 27/4$, $\mu_{\mathrm{out}} = 27/8 > \sqrt{2}$; global multi-beat floor $k_0 = 1/2$, $\mu = 1/4$), and monotonicity justifications ensuring that one Tier 1 evaluation bounds every mode with $k_0 \ge 10$.}
+\label{tab:tier1-tail}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.235\textwidth}>{\raggedright\arraybackslash}p{0.275\textwidth}>{\raggedright\arraybackslash}p{0.195\textwidth}>{\raggedright\arraybackslash}p{0.245\textwidth}@{}}
+\toprule
+Factor group (code symbol) & Scalar majorant on $k_0 \ge K_N$ & Cutoff evaluated & Monotonicity justification \\
+\midrule
+Symbol ratios (\texttt{C\_inv\_tail}, \texttt{C\_w*\_tail}) & $c_{\mathrm{tail}}^{-1}$, $(\gamma_t\sqrt{\mu_{\min}})^{-1}$ \eqref{eq:nk-tail-bounds} & $k_{\mathrm{in}} = 10$ & \Cref{lem:tail-coercivity}(2) on $[10,\infty)$ \\
+Bulk inverse $C_{\mathrm{bf}}(\mu)$ \eqref{eq:Cbf} & $\min(\sqrt{2(1+2/\mu^2)},(1-\sqrt{2}/\mu)^{-1/2})$ & $\mu \in \{5,\, 27/8,\, 1/4\}$ ($A_-$; $k_0$ on $A_+$) & Nonincreasing in $\mu$; $\mu \ge k_0/2$ on $A_-$ \\
+Face-to-bulk $C_{\mathrm{bF,int}}$, $C_{\mathrm{bF,opp}}$ & \eqref{eq:cbf-int-solid}, \eqref{eq:cbf-int-shell}, \Cref{prop:bochner} & $(k_0,\mu) \in \{(10,5),$ $(27/4,27/8),(1/2,1/4)\}$ & $\coth$, $\frac{\sqrt{k^2+1}+1}{1+k}$, $\frac{1}{k_0\omega}$, $\frac{1}{1-\sqrt{2}/\mu}$ nonincreasing \\
+Traces $C_{\mathrm{tr0},\bullet}$, $C_{u_\bullet,\infty}$ & \Cref{prop:bochner} ($\mu_{m1} = \max(1,\mu)$) & $(k_0,\mu) \in \{(10,5),$ $(27/4,27/8),(1/2,1/4)\}$ & $\frac{\omega}{k_0} = 1+\frac{1}{k_0}$, $\frac{1}{k_0}$, $\frac{1}{\mu}$, $\frac{1}{\mu_{m1}}$ nonincreasing \\
+Unit-$\ellone{3/2}$ ext.\ ($c_0$, $c_{d1}$, $\frac{2}{\omega_{\mathrm{in}}}$) & $\omega^{-3/2}$, $k_0\omega^{-3/2}$, $2\omega^{-1}$ & $k_{\mathrm{in}} = 10$ & $\frac{d}{dk}(k(1+k)^{-3/2}) = \frac{2-k}{2(1+k)^{5/2}} < 0$ ($k>2$) \\
+Whole-annulus $|E_\pm'|$ ($v_{hs12}$, $v_{hs0}$) & $v_{hs12} \in \{\coth(k_0 S)+\frac{k_0}{2(k_0^2-1)},\, 1\}$, $v_{hs0} = v_{hs12}\omega^{-1/2}$ & $k_{\mathrm{in}} = 10$ & \Cref{lem:whole-annulus}; $\frac{k}{k^2-1}$ nonincreasing ($k>1$) \\
+Outer-half $(E_+, |E_+'|)$ (\texttt{dec\_half\_E}, \texttt{vhs0\_out}) & $e^{-k_0 S/2}$, $B_{\mathrm{out}}(k_0)$ \eqref{eq:outer-Ep} & $k_{\mathrm{in}} = 10$ & \Cref{lem:outer-half}(2),(5) on $[2,\infty)$ \\
+Opp.-face (\texttt{dec\_wall}, \texttt{dec\_core}, \texttt{v\_opp\_p/m}) & $\operatorname{sech}(k_0 S)$, $\operatorname{sech}(\mu S)$, $\frac{k_0}{\omega\sinh(k_0 S)}$, $\frac{\mu}{\omega\sinh(\mu S)}$ & $(k_{\mathrm{in}},\mu_{\mathrm{in}}) = (10,5)$ & \Cref{lem:opp-face}; $\operatorname{sech}(tS)$ and $\frac{t}{\sinh(tS)}$ nonincreasing \\
+Tamed face shift $\wtame(\delta k; K_N)$ \eqref{eq:tamed-ratio} & $\sqrt{1 + |\delta k|/(1+K_N)}$ & $K_N = 10$ & $\frac{\sqrt{\omega(k_{\mathrm{out}})}}{\sqrt{\omega(k_{\mathrm{in}})}} \le \wtame(\delta k; 10)$ for all $k_{\mathrm{in}} \ge 10$ \\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=10.6cm, height=6.2cm,
+  xlabel={Poloidal index $m$},
+  ylabel={Toroidal wavenumber $k_n = n / \Reff$},
+  xmin=-11.2, xmax=11.2,
+  ymin=-0.5, ymax=11.2,
+  clip mode=individual,
+  grid=major, grid style={gray!15},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\scriptsize},
+  tick label style={font=\scriptsize},
+  legend style={at={(0.5,1.06)},anchor=south,legend columns=1,font=\scriptsize,draw=gray!50,fill=white}
+]
+  % Tier 1 boundary semicircle k0 = 10
+  \addplot[domain=0:180,samples=160,thick,dashed,blue!75!black] ({10*cos(x)}, {10*sin(x)});
+  \addlegendentry{Tier 1 boundary $k_0 = K_N = 10$ ($\kappa_{\mathrm{tail}} \le 0.93798$, infinite tail $k_0 \ge 10$)}
+
+  % Exact Tier 2 modes inside semicircle (265 modes in Theorem 1.2)
+  \addplot[only marks,mark=*,mark size=0.95pt,teal!70!black] coordinates {
+    (6,0) (7,0) (8,0) (9,0) (-9,0.5) (0,0.5) (5,0.5) (6,0.5) (7,0.5) (8,0.5) (9,0.5) (4,1) (5,1) (6,1) (7,1) (8,1) (9,1) (0,1.5)
+    (2,1.5) (4,1.5) (5,1.5) (6,1.5) (7,1.5) (8,1.5) (9,1.5) (-9,2) (-8,2) (-7,2) (-6,2) (-5,2) (-4,2) (-3,2) (0,2) (1,2) (2,2) (3,2)
+    (4,2) (5,2) (6,2) (7,2) (8,2) (9,2) (-9,2.5) (-8,2.5) (-7,2.5) (-6,2.5) (-5,2.5) (-4,2.5) (-3,2.5) (-2,2.5) (-1,2.5) (0,2.5) (1,2.5) (2,2.5)
+    (3,2.5) (4,2.5) (5,2.5) (6,2.5) (7,2.5) (8,2.5) (9,2.5) (-9,3) (-8,3) (-7,3) (-6,3) (-5,3) (-4,3) (-3,3) (-2,3) (-1,3) (0,3) (1,3)
+    (2,3) (3,3) (4,3) (5,3) (6,3) (7,3) (8,3) (9,3) (-9,3.5) (-8,3.5) (-7,3.5) (-6,3.5) (-5,3.5) (-4,3.5) (-3,3.5) (-2,3.5) (-1,3.5) (0,3.5)
+    (1,3.5) (2,3.5) (3,3.5) (4,3.5) (5,3.5) (6,3.5) (7,3.5) (8,3.5) (9,3.5) (-9,4) (-8,4) (-7,4) (-6,4) (-5,4) (-4,4) (-3,4) (-2,4) (-1,4)
+    (0,4) (1,4) (2,4) (3,4) (4,4) (5,4) (6,4) (7,4) (8,4) (9,4) (-8,4.5) (-7,4.5) (-6,4.5) (-5,4.5) (-4,4.5) (-3,4.5) (-2,4.5) (-1,4.5)
+    (0,4.5) (1,4.5) (2,4.5) (3,4.5) (4,4.5) (5,4.5) (6,4.5) (7,4.5) (8,4.5) (-8,5) (-7,5) (-6,5) (-5,5) (-4,5) (-3,5) (-2,5) (-1,5) (0,5)
+    (1,5) (2,5) (3,5) (4,5) (5,5) (6,5) (7,5) (8,5) (-8,5.5) (-7,5.5) (-6,5.5) (-5,5.5) (-4,5.5) (-3,5.5) (-2,5.5) (-1,5.5) (0,5.5) (1,5.5)
+    (2,5.5) (3,5.5) (4,5.5) (5,5.5) (6,5.5) (7,5.5) (8,5.5) (-7,6) (-6,6) (-5,6) (-4,6) (-3,6) (-2,6) (-1,6) (0,6) (1,6) (2,6) (3,6)
+    (4,6) (5,6) (6,6) (7,6) (-7,6.5) (-6,6.5) (-5,6.5) (-4,6.5) (-3,6.5) (-2,6.5) (-1,6.5) (0,6.5) (1,6.5) (2,6.5) (3,6.5) (4,6.5) (5,6.5) (6,6.5)
+    (7,6.5) (-7,7) (-6,7) (-5,7) (-4,7) (-3,7) (-2,7) (-1,7) (0,7) (1,7) (2,7) (3,7) (4,7) (5,7) (6,7) (7,7) (-6,7.5) (-5,7.5)
+    (-4,7.5) (-3,7.5) (-2,7.5) (-1,7.5) (0,7.5) (1,7.5) (2,7.5) (3,7.5) (4,7.5) (5,7.5) (6,7.5) (-5,8) (-4,8) (-3,8) (-2,8) (-1,8) (0,8) (1,8)
+    (2,8) (3,8) (4,8) (5,8) (-5,8.5) (-4,8.5) (-3,8.5) (-2,8.5) (-1,8.5) (0,8.5) (1,8.5) (2,8.5) (3,8.5) (4,8.5) (5,8.5) (-4,9) (-3,9) (-2,9)
+    (-1,9) (0,9) (1,9) (2,9) (3,9) (4,9) (-3,9.5) (-2,9.5) (-1,9.5) (0,9.5) (1,9.5) (2,9.5) (3,9.5)
+  };
+  \addlegendentry{Tier 2 analytic Bochner modes ($265$ in \Cref{thm:curved}, $\kappa_{\mathrm{T2}} \le 0.69853$)}
+
+  % Exact Tier 3 routed modes (43 modes in Theorem 1.2, worst (-3,1))
+  \addplot[only marks,mark=square*,mark size=1.35pt,red!75!black] coordinates {
+    (1,0) (2,0) (3,0) (4,0) (5,0) (-8,0.5) (-7,0.5) (-6,0.5) (-5,0.5) (-4,0.5) (-3,0.5) (-2,0.5) (-1,0.5) (1,0.5) (2,0.5) (3,0.5) (4,0.5) (-9,1)
+    (-8,1) (-7,1) (-6,1) (-5,1) (-4,1) (-3,1) (-2,1) (-1,1) (0,1) (1,1) (2,1) (3,1) (-9,1.5) (-8,1.5) (-7,1.5) (-6,1.5) (-5,1.5) (-4,1.5)
+    (-3,1.5) (-2,1.5) (-1,1.5) (1,1.5) (3,1.5) (-2,2) (-1,2)
+  };
+  \addlegendentry{Tier 3 exact all-orders linearized solve ($43$ in \Cref{thm:curved}, $\kappa_{\mathrm{T3}} \le 0.00697$)}
+
+  \node[font=\scriptsize,blue!75!black,fill=white,inner sep=1.2pt] at (axis cs:7.35,9.95) {Tier 1 tail: $k_0 \ge 10$};
+  \node[font=\scriptsize,red!75!black,fill=white,draw=red!55!black,line width=0.35pt,rounded corners=1.2pt,inner sep=1.5pt] at (axis cs:-6.1,3.95) {worst $(-3,1)$};
+  \draw[->,red!75!black,thick] (axis cs:-5.2,3.35) -- (axis cs:-3.15,0.72);
+\end{axis}
+\end{tikzpicture}
+\caption{Exact exhaustive three-tier contraction partition on the canonical half-lattice $\Lambda_+$ for \Cref{thm:curved} ($\Reff = 2$, plotting all $308$ low modes with $k_0 < 10$). The semicircle $k_0 = 10$ encloses all $308$ low modes ($265$ certified in Tier 2 and $43$ routed modes hugging the low-frequency exterior shear-null ridge $w_+ = 0$ certified by solving the exact all-orders linearized boundary value problem in Tier 3, tightening their certified column upper bounds from above $0.70$ to $\kappa_{\mathrm{T3}} \le 0.00697$), while the infinite tail $k_0 \ge 10$ is certified uniformly at $K_N = 10$ in Tier 1.}
+\label{fig:tiers}
+\end{figure}
+
+\subsection{Exact four-channel surface trace-deviation bound (\texorpdfstring{\normalfont\texttt{dev\_psi}}{dev\_psi})}
+
+Writing the exact linearized potential response at $\tilde{\eta}$ in direction $v$ ($\|v\|_E = 1$) as $u'(\tilde{\eta})[v] = \phi^{\mathrm{lin}}[v] + \psi[v]$, where $\phi^{\mathrm{lin}}[v]$ solves the flat-cylinder ($\eta = 0$, $w = 0$, $\kap = 0$) linearized BVP and $\psi[v]$ is the nonlinear bulk--boundary correction bounded by the Neumann series $(1 - q_{\mathrm{glob},\pm})^{-1}$ (with certified bulk--boundary perturbation ratio $q_{\mathrm{glob}} := \max(q_{\mathrm{glob},+}, q_{\mathrm{glob},-}) < 1$), and writing $N(0) = N(0,0)$ for the flat-cylinder ($\eta = 0$, $\kap = 0$, $\rho_0 \equiv 1$) numerator matching $D_0$ (for which $d_\eta N(0)[v] + d_u N(0)[\phi^{\mathrm{lin}}] = D_0 v$ pointwise whenever $\Pi_0 v = 0$), the quotient rule on $F(\eta) = \Pi_{\neq 0} P(\eta, u(\eta))$ with $P = N/D$ yields the exact linearized surface defect
+\begin{align}
+DF(\tilde{\eta})[v] - D_0 v
+&= \Pi_{\neq 0}\!\left[\frac{1}{D(\tilde{\eta})}\Bigl([d_\eta N(\tilde{\eta}) - d_\eta N(0)][v]
++ [d_u N(\tilde{\eta}) - d_u N(0)][\phi^{\mathrm{lin}}]
++ d_u N(0)[\psi] \right.\nonumber\\
+&\qquad\qquad\left. + [d_u N(\tilde{\eta}) - d_u N(0)][\psi]
+- P(\tilde{\eta})\, D'(\tilde{\eta})[v]\Bigr)
++ \left(\frac{1}{D(\tilde{\eta})} - 1\right) D_0 v\right]. \label{eq:exact-DF-decomp}
+\end{align}
+Crucially, the quotient-rule term multiplies $D'(\tilde{\eta})[v]$ by the \emph{full} pressure jump $P(\tilde{\eta}) = \Delta p(\tilde{\eta}) + F(\tilde{\eta})$ before applying $\Pi_{\neq 0}$; replacing $P$ by $F$ would wrongly drop $-\Delta p(\tilde{\eta})\,\Pi_{\neq 0}(D(\tilde{\eta})^{-1} D'(\tilde{\eta})[v])$, which does not vanish at an equilibrium. Every Track 1 and Track 2 certifier evaluates \eqref{eq:exact-DF-decomp} with the full pressure $P = N/D$ (including $\Delta p$; see \Cref{tab:app-codemap} for exact module and line locations): in Tiers 1--2 (\texttt{mpfr/\allowbreak tiers12\_iv.h}), \texttt{Delta\_N} bounds the full numerator $N$ (retaining $\frac{1}{2} I^2 e^{-2\tilde{\eta}}$) to bound $\|D^{-2} N D'(\tilde{\eta})[v]\|_{1/2}$, followed by $\|\Pi_{\neq 0} g\|_{1/2} \le \|g\|_{1/2}$; in Tier 3 (\texttt{mpfr/\allowbreak tier3\_exact\_iv.h}), \texttt{C->Pdiff} stores the full $P$ including $\Delta p(\tilde{\eta})$ in mode $(0,0)$, multiplies by $D^{-1} D'(\tilde{\eta})[v]$ with witness error propagation, and projects via $\Pi_{\neq 0}$ (\texttt{drop\_mean = 1}) afterward; in the ball Lipschitz certifier (\texttt{mpfr/\allowbreak ball\_l2\_iv.h}) and Track 1 (\texttt{exact\_rational/\allowbreak cert\_3d\_\allowbreak stellarator\_\allowbreak piola32.py} and \texttt{dyadic\_\allowbreak tiers12.py}), the full numerator bound enters the quotient-rule first and second derivatives identically.
+
+\begin{lemma}[Four-Channel Surface Trace Deviation \texttt{dev\_psi}]\label{lem:dev-psi}
+For $N = G_1 + G_2 + G_3$ in \eqref{eq:G123} ($B_{\theta,-} = 0$, $B_{z,+} = B_{z,-} = c$), the fourth numerator term equals identically
+\begin{equation}\label{eq:dev-psi-exact}
+[d_u N(\tilde{\eta}, u) - d_u N(0,0)][\psi]
+= C_\theta^+\,\psi_\theta^+ + C_\phi^+\,\frac{\psi_\phi^+}{\Reff}
+- C_\theta^-\,\psi_\theta^- - C_\phi^-\,\frac{\psi_\phi^-}{\Reff},
+\end{equation}
+where
+\begin{align*}
+C_\theta^+ &= I(e^{-2\tilde{\eta}} - 1) + e^{-2\tilde{\eta}}\tau_+ + \frac{W_+}{\rho_0^2}\frac{\tilde{\eta}_\phi}{\Reff}, &
+C_\phi^+ &= c(\rho_0^{-2} - 1) + \frac{p_+}{\rho_0^2} - \frac{W_+}{\rho_0^2}\tilde{\eta}_\theta, \\
+C_\theta^- &= e^{-2\tilde{\eta}}\tau_- + \frac{W_-}{\rho_0^2}\frac{\tilde{\eta}_\phi}{\Reff}, &
+C_\phi^- &= c(\rho_0^{-2} - 1) + \frac{p_-}{\rho_0^2} - \frac{W_-}{\rho_0^2}\tilde{\eta}_\theta.
+\end{align*}
+In the untamed surface Banach algebra $\ell^1_{1/2}$, setting $r_f := \kap e^{\|\tilde{\eta}\|_{1/2}}\sqrt{2} < 1$ (since $\|\cos\theta\|_{1/2} = \sqrt{2}$), the Neumann series $\rho_0^{-2} = \sum_{j=0}^\infty (j+1)(-\kap e^{\tilde{\eta}}\cos\theta)^j$ gives $\|\rho_0^{-2}\|_{1/2} \le (1 - r_f)^{-2}$ and $\|\rho_0^{-2} - 1\|_{1/2} \le (1 - r_f)^{-2} - 1$. Incorporating the witness surface traces $\tilde{\tau}_\pm := \partial_\theta\tilde{u}_\pm|_{s=0}$ and $\tilde{p}_\pm := \Reff^{-1}\partial_\phi\tilde{u}_\pm|_{s=0}$ via $\|\tau_\pm - \tilde{\tau}_\pm\|_{1/2} \le C_{\mathrm{tr0},u_t}^{\mathrm{glob}}\mathrm{rem}_{B_0,\pm}$ and $\|p_\pm - \tilde{p}_\pm\|_{1/2} \le C_{\mathrm{tr0},u_p}^{\mathrm{glob}}\mathrm{rem}_{B_0,\pm}$, splitting $\psi$ into single-beat outer traces and multi-beat/tail global traces, and multiplying by $(1 - S_{\mathrm{surf}})^{-1} \ge \|D(\tilde{\eta})^{-1}\|_{1/2}$ (for any $S_{\mathrm{surf}}$ satisfying $\|D(\tilde{\eta}) - 1\|_{1/2} \le S_{\mathrm{surf}} < 1$) rigorously bounds $\|D(\tilde{\eta})^{-1}[d_u N(\tilde{\eta}, u) - d_u N(0,0)][\psi]\|_{1/2}$.
+\end{lemma}
+
+\begin{proof}
+Differentiating $G_1, G_2, G_3$ in \eqref{eq:G123} with respect to $(\tau_\pm, p_\pm)$ in direction $(\psi_\theta^\pm, \psi_\phi^\pm/\Reff)$ and subtracting $d_u N(0,0)[\psi] = I\psi_\theta^+ + c(\psi_\phi^+ - \psi_\phi^-)/\Reff$ yields \eqref{eq:dev-psi-exact} term for term. Submultiplicativity of $\ell^1_{1/2}$ and absolute convergence of the binomial series $(1+g)^{-2}$ for $\|g\|_{1/2} \le r_f < 1$ complete the bound (\Cref{tab:app-codemap}).
+\end{proof}
+
+\subsection{Column normalization, curvature weight accounting, and cancellation-free positive remainders}
+
+In outward-rounded interval arithmetic, subtracting an upward-rounded upper bound from another upper bound does not in general produce a valid upper enclosure (whereas subtracting an upward-rounded bound from an exact constant with downward rounding \texttt{MPFR\_RNDD} produces a valid lower bound). Accordingly, in \texttt{mpfr/tiers12\_iv.h} and \texttt{mpfr/ball\_l2\_iv.h}, every positive denominator ($1 - h_{s0}$, $1 - \rho_{m1}$, $1 - h_{s0,\mathrm{f0}}$, $1 - \rho_{0,m1}$, $1 - h_{sw,\mathrm{f}}$, $1 - \rho_{w,m1}$, $1 - S_{\mathrm{surf}}$, and $1 - q_{\mathrm{glob},\pm}$) was enclosed from below via \texttt{MPFR\_RNDD} subtraction from exact $1$, guarded by \texttt{iv\_require(mpfr\_sgn(...) > 0)}, and inverted with \texttt{MPFR\_RNDU}, while every multi-beat remainder entering Tiers 1 and 2 was written directly as a sum of nonnegative quantities rounded with \texttt{MPFR\_RNDU}.
+
+Two normalization and norm-accounting conventions in \texttt{mpfr/tiers12\_iv.h} must be stated explicitly:
+\begin{enumerate}
+\item \emph{Three extension scales and the unit-$E$ column conversion $C_{\mathrm{inv}}(k_{\mathrm{in}})$.} For a single incoming mode $k_{\mathrm{in}} \in \Lambda_+$ ($\omega_{\mathrm{in}} := 1 + k_{\mathrm{in}} \ge 3/2$), three distinct scales appear: (a) the basis extension $E_\pm$ of \Cref{sec:bochner} has interface amplitude $E_\pm(0) = 1$ ($\|E_\pm\|_{C^0} = 1$); (b) a \emph{unit-$\ellone{3/2}$} perturbation $v^{(3/2)} := \omega_{\mathrm{in}}^{-3/2} e_{k_{\mathrm{in}}}$ ($\|v^{(3/2)}\|_{3/2} = 1$, $\|v^{(3/2)}\|_{1/2} = \omega_{\mathrm{in}}^{-1}$) has $\ell^1_0(C^0_s)$ extension bounds $c_0 := \omega_{\mathrm{in}}^{-3/2}$, $c_{d1} := 2/(3\sqrt{3})$ for $k_{\mathrm{in}} \le 2$ and $k_{\mathrm{in}}\omega_{\mathrm{in}}^{-3/2}$ for $k_{\mathrm{in}} > 2$ (bounding $\sup_{t \ge k_{\mathrm{in}}} t(1+t)^{-3/2}$, which attains its global maximum $2/(3\sqrt{3})$ at $t = 2$), and $v_{hs0} := v_{hs12}\omega_{\mathrm{in}}^{-1/2}$ (with face $\ell^1_{1/2}$ normal-derivative bounds $v_{hs12} = \textnormal{\texttt{c\_ea\_12\_p}}$ on $A_+$ or $1$ on $A_-$ at $s = 0$, and $v_{\mathrm{opp}}$ from \Cref{lem:opp-face} at $s = \pm S$, plus face tangential bounds $\|\partial_\theta v^{(3/2)}\|_{1/2}, \|\Reff^{-1}\partial_\phi v^{(3/2)}\|_{1/2} \le 1$); and (c) a \emph{unit-$E$-norm column} $\hat{e}_{k_{\mathrm{in}}} := w_E(k_{\mathrm{in}})^{-1} e_{k_{\mathrm{in}}} = (\sqrt{\omega_{\mathrm{in}}}\,d(k_{\mathrm{in}}))^{-1} e_{k_{\mathrm{in}}}$ satisfies $\|\hat{e}_{k_{\mathrm{in}}}\|_{3/2} = \omega_{\mathrm{in}}/d(k_{\mathrm{in}}) =: C_{\mathrm{inv}}(k_{\mathrm{in}})$. In \texttt{eval\_analytic\_contraction\_bound} (\Cref{tab:app-codemap}), every $\partial_\eta$ channel evaluated per unit $\|v\|_{3/2} = 1$ (bulk--face Term 1 \texttt{t1\_out}, \texttt{t1\_glob}; bulk--face Term 3 \texttt{t3\_out}, \texttt{t3\_glob}; and direct surface $\partial_\eta$ terms \texttt{DS\_surf}, \texttt{surf\_tot}, \texttt{d\_cross}) is multiplied \emph{exactly once} by \texttt{C\_inv\_in->hi} (\texttt{C\_inv\_tail} in Tier 1; exact per-mode $\omega_k/d_k$ in Tier 2), whereas Term 2 (\texttt{t2\_out}, \texttt{t2\_glob}) and the $\phi^{\mathrm{lin}}$ surface traces act directly on $\phi^{\mathrm{lin}}[\hat{e}_{k_{\mathrm{in}}}]$ via its unit-$E$-norm bound $\|\phi_\pm^{\mathrm{lin}}[\hat{e}_{k_{\mathrm{in}}}]\|_{B_0} \le C_{\mathrm{bF,int}}(k_{\mathrm{in}})\,|w_\pm(k_{\mathrm{in}})|/d(k_{\mathrm{in}})$ (\texttt{C\_wp\_in}, \texttt{C\_wm\_in}). Likewise \texttt{mpfr/ball\_l2\_iv.h} (\Cref{tab:app-codemap}) multiplies unit-$\ellone{3/2}$ derivatives once by $C_{\mathrm{inv}}$ for $D^1$ and by $C_{\mathrm{inv}}^2$ (plus $2 C_{\mathrm{inv}} M_{A_1} M_{\phi_1}$) for $D^2$.
+\item \emph{Norm-by-norm toroidal curvature weight accounting.} In canonical single-sided cosine and sine amplitudes, $\|\cos\theta\|_{\ell^1_0} = \|\sin\theta\|_{\ell^1_0} = 1$. On $A_+$ ($s_{\max} := S$) or $A_-$ ($s_{\max} := 0$), all \emph{bulk} majorants $h_0, h_{t0}, h_{p0} \ge 0$, $h_{s0} \in [0, 1)$, $\rho_1 := \kap e^{s_{\max}}$, $\rho_{m1} := \rho_1 e^{h_0} \in [0, 1)$, $d\rho_v := \rho_{m1} c_0$, and the sine-curvature forcing bounds $D_\theta, D_{\theta,0}$ are evaluated in \emph{unweighted} $\ell^1_0(\Z^2; C^0(A_\pm))$ (producing $\ell^1_0(\Z^2; L^2(A_\pm))$ bulk residuals consumed by $C_{\mathrm{bf}}$ into $B_0$), and their harmonic shifts are paid when $C_{\mathrm{tr0}}(K_{\mathrm{out}})$ (single-beat) or $C_{\mathrm{tr0}}^{\mathrm{glob}}$ (multi-beat) maps $B_0$ back to $\ell^1_{1/2}$ at $s = 0$. Conversely, all \emph{boundary-face} majorants feed into $C_{\mathrm{bF,int}}$ and $C_{\mathrm{bF,opp}}$, which consume $\ell^1_{1/2}$-weighted face data; on every face ($s = 0$, $s = +S$, and $s = -S$), the certifier evaluates $h_{0,\mathrm{f0}}, h_{t0,\mathrm{f0}}, h_{p0,\mathrm{f0}} \ge 0$, $h_{s0,\mathrm{f0}} \in [0,1)$ (at $s = 0$) and $h_{w,\mathrm{f}}, h_{tw,\mathrm{f}}, h_{pw,\mathrm{f}} \ge 0$, $h_{sw,\mathrm{f}} \in [0,1)$ (at $s = \pm S$) in the tamed face algebra $\ell^1_{\mathrm{tame}(K_N)}$ for Tier 1 (or untamed $\ell^1_{1/2}$ for Tier 2 and \texttt{ball\_l2\_iv.h}) and explicitly multiplies $\kap$ by $\textnormal{\texttt{cos\_w}} := \wtame((1,0); K_N) = \sqrt{12/11}$ in Tier 1 (or $\|\cos\theta\|_{1/2} = \sqrt{2}$ in Tier 2 and \texttt{ball\_l2\_iv.h}), setting $\rho_{0,1} := \kap\,\textnormal{\texttt{cos\_w}}$, $\rho_{0,m1} := \rho_{0,1} e^{h_{0,\mathrm{f0}}} \in [0,1)$, $d\rho_0 := \rho_{0,m1}/\omega_{\mathrm{in}}$, and $\rho_{w,m1} := 2\kap\,\textnormal{\texttt{cos\_w}}\,e^{h_{w,\mathrm{f}}} \in [0,1)$ on $s = +S$ ($\frac{1}{2}\kap\,\textnormal{\texttt{cos\_w}}$ on $s = -S$; \Cref{tab:app-codemap}).
+\end{enumerate}
+
+With $\hat{\rho} := 1 + \rho_{m1}$, $\check{\rho} := 1 - \rho_{m1} > 0$, $\check{J} := 1 - h_{s0} > 0$, $\hat{\rho}_0 := 1 + \rho_{0,m1}$, $\check{\rho}_0 := 1 - \rho_{0,m1} > 0$, $\check{J}_0 := 1 - h_{s0,\mathrm{f0}} > 0$, $\check{J}_{\mathrm{opp}} := 1 - h_{sw,\mathrm{f}} > 0$, $h_{p2e} := e^{2 s_{\max}} h_{p0}^2$, and $h_{p2e,0} := h_{p0,\mathrm{f0}}^2$, define $d_{\mathrm{ir\_e2h}} := (d\rho_v\check{\rho}^{-2} + 2\check{\rho}^{-1} c_0)e^{2 h_0}$, $\textnormal{\texttt{dir\_e2h0}} := (d\rho_0\check{\rho}_0^{-2} + 2\check{\rho}_0^{-1}/\omega_{\mathrm{in}})e^{2 h_{0,\mathrm{f0}}}$, $N_{ss} := \hat{\rho}(1 + h_{t0}^2) + \check{\rho}^{-1} e^{2 h_0} h_{p2e}$, $D_{\mathrm{num\_ss}} := d\rho_v(1 + h_{t0}^2) + 2\hat{\rho} h_{t0} c_{d1} + d_{\mathrm{ir\_e2h}} h_{p2e} + 2\check{\rho}^{-1} e^{2 h_0 + 2 s_{\max}} h_{p0} c_{d1}$, $D_{\mathrm{num\_ss},0} := d\rho_0(1 + h_{t0,\mathrm{f0}}^2) + 2\hat{\rho}_0 h_{t0,\mathrm{f0}} + \textnormal{\texttt{dir\_e2h0}}\,h_{p2e,0} + 2\check{\rho}_0^{-1} e^{2 h_{0,\mathrm{f0}}} h_{p0,\mathrm{f0}}$, $\textnormal{\texttt{DL\_0}} := 3 v_{hs0} + 2 c_0 + \sqrt{2}(1 + e^{s_{\max}}) c_{d1}$, $\textnormal{\texttt{DL\_2nd}} := (D_{\mathrm{num\_ss}}\check{J}^{-1} + N_{ss}\check{J}^{-2} v_{hs0}) + \sqrt{2}(d\rho_v h_{t0} + \hat{\rho} c_{d1}) + \sqrt{2}e^{s_{\max}}(d_{\mathrm{ir\_e2h}} h_{p0} + \check{\rho}^{-1} e^{2 h_0} c_{d1}) + (d\rho_v(1 + h_{s0}) + \hat{\rho} v_{hs0}) + (d_{\mathrm{ir\_e2h}}(1 + h_{s0}) + \check{\rho}^{-1} e^{2 h_0} v_{hs0})$, $D_{a_{ss},0} := D_{\mathrm{num\_ss},0}\check{J}_0^{-1} + (\hat{\rho}_0(1+h_{t0,\mathrm{f0}}^2) + \check{\rho}_0^{-1} e^{2h_{0,\mathrm{f0}}} h_{p2e,0})\check{J}_0^{-2} v_{hs12}$, $D_{a_{s\theta},0} := d\rho_0 h_{t0,\mathrm{f0}} + \hat{\rho}_0$, $D_{a_{s\phi},0} := \textnormal{\texttt{dir\_e2h0}}\,h_{p0,\mathrm{f0}} + \check{\rho}_0^{-1} e^{2 h_{0,\mathrm{f0}}}$, $N_{w,m1} := \rho_{w,m1} + (1 + \rho_{w,m1})h_{tw,\mathrm{f}}^2 + 4(1 - \rho_{w,m1})^{-1} e^{2 h_{w,\mathrm{f}}} h_{pw,\mathrm{f}}^2$ on $A_+$ (or $N_{w,m1} := \frac{1}{2}\kap\,\textnormal{\texttt{cos\_w}}$ on $A_-$, where $h_-(-S) \equiv 0$, so $h_{w,\mathrm{f}} = 0$ and $e^{h_{w,\mathrm{f}}} = 1$), $D_{a_{ss},\mathrm{opp}} := (1 + N_{w,m1})\check{J}_{\mathrm{opp}}^{-2} v_{\mathrm{opp}}$, $D_\theta := \sqrt{S}\rho_{m1}((1 + h_{s0})c_0 + v_{hs0})$, and $D_{\theta,0} := \sqrt{S}\rho_1(c_0 + v_{hs0})$.
+
+\begin{proposition}[Seven Cancellation-Free Positive Remainder Identities]\label{prop:pos-rem}
+Under the definitions above, set $\mathrm{irho}_{m1} := \rho_{m1}\check{\rho}^{-1}$, $N_{ss,m1} := \rho_{m1} + \hat{\rho} h_{t0}^2 + \check{\rho}^{-1} e^{2h_0} h_{p2e}$, $\mathrm{ire2h}_{m1} := \mathrm{irho}_{m1} e^{2h_0} + (e^{2h_0} - 1)$, $\mathrm{irho0}_{m1} := \rho_{0,m1}\check{\rho}_0^{-1}$, and $N_{ss0,m1} := \rho_{0,m1} + \hat{\rho}_0 h_{t0,\mathrm{f0}}^2 + \check{\rho}_0^{-1} e^{2 h_{0,\mathrm{f0}}} h_{p2e,0}$. All seven unit-$\ellone{3/2}$ multi-beat remainders in \textnormal{\texttt{mpfr/tiers12\_iv.h}} (and their Lean 4 counterparts \textnormal{\texttt{rem1\_DL\_diff\_eq}}--\textnormal{\texttt{rem7\_f3\_rem\_nonneg}}; \Cref{tab:app-codemap}) satisfy manifestly nonnegative decompositions:
+\begin{enumerate}
+\item Bulk operator remainder (\textnormal{\texttt{DL\_diff}}): $\textnormal{\texttt{DL\_2nd}} - \textnormal{\texttt{DL\_0}} + 2 h_{s0}^2 \check{J}^{-2} v_{hs0}$ equals
+\begin{align*}
+\textnormal{\texttt{DL\_diff}}
+&= \Bigl[D_{\mathrm{num\_ss}} \check{J}^{-1} + \bigl(N_{ss,m1} + 2 h_{s0} + h_{s0}^2\bigr) \check{J}^{-2} v_{hs0}\Bigr]
++ \sqrt{2}\bigl(d\rho_v h_{t0} + \rho_{m1} c_{d1}\bigr) \\
+&\quad + \sqrt{2}\,e^{s_{\max}}\bigl(d_{\mathrm{ir\_e2h}} h_{p0} + \mathrm{ire2h}_{m1} c_{d1}\bigr)
++ \bigl(d\rho_v(1 + h_{s0}) + \rho_{m1} v_{hs0}\bigr) \\
+&\quad + \bigl(d_{\mathrm{ir\_e2h}} h_{s0} + d\rho_v \check{\rho}^{-2} e^{2h_0} + \mathrm{ire2h}_{m1}(2 c_0 + v_{hs0})\bigr) \ge 0.
+\end{align*}
+\item Bulk $\theta$-curvature remainder (\textnormal{\texttt{D\_th\_rem}}):
+\[
+D_\theta - D_{\theta,0} = \sqrt{S}\bigl(\rho_{m1} h_{s0} c_0 + \rho_1(e^{h_0} - 1)(c_0 + v_{hs0})\bigr) \ge 0.
+\]
+\item Interface $s = 0$ normal-flux remainder in \textnormal{\texttt{bdry\_t1\_glob}} (multiplying \textnormal{\texttt{phi\_us0\_M}}):
+\[
+D_{a_{ss},0} - v_{hs12} + 2 h_{s0,\mathrm{f0}}^2 \check{J}_0^{-2} v_{hs12}
+= D_{\mathrm{num\_ss},0}\check{J}_0^{-1} + \bigl(N_{ss0,m1} + 2 h_{s0,\mathrm{f0}} + h_{s0,\mathrm{f0}}^2\bigr)\check{J}_0^{-2} v_{hs12} \ge 0.
+\]
+\item Interface $s = 0$ poloidal-flux remainder in \textnormal{\texttt{bdry\_t1\_glob}} (multiplying \textnormal{\texttt{phi\_ut0\_M}}):
+\[
+D_{a_{s\theta},0} - 1 = d\rho_0 h_{t0,\mathrm{f0}} + \rho_{0,m1} \ge 0.
+\]
+\item Interface $s = 0$ toroidal-flux remainder in \textnormal{\texttt{bdry\_t1\_glob}} (multiplying \textnormal{\texttt{phi\_up0\_M}}):
+\[
+D_{a_{s\phi},0} - 1 = \textnormal{\texttt{dir\_e2h0}}\,h_{p0,\mathrm{f0}} + \mathrm{irho0}_{m1} e^{2 h_{0,\mathrm{f0}}} + \bigl(e^{2 h_{0,\mathrm{f0}}} - 1\bigr) \ge 0.
+\]
+\item Opposite-face $s = \pm S$ normal-flux remainder in \textnormal{\texttt{opp\_t1\_glob}} (multiplying \textnormal{\texttt{phi\_us\_opp\_M}}):
+\[
+D_{a_{ss},\mathrm{opp}} - v_{\mathrm{opp}} + 2 h_{sw,\mathrm{f}}^2 \check{J}_{\mathrm{opp}}^{-2} v_{\mathrm{opp}}
+= \bigl(N_{w,m1} + 2 h_{sw,\mathrm{f}} + h_{sw,\mathrm{f}}^2\bigr)\check{J}_{\mathrm{opp}}^{-2} v_{\mathrm{opp}} \ge 0.
+\]
+\item Interface $s = 0$ magnetic-forcing remainder in \textnormal{\texttt{f3\_rem}} (multiplying $h_{p0,\mathrm{f0}}$):
+\[
+\textnormal{\texttt{dir\_e2h0}} - \frac{2}{\omega_{\mathrm{in}}}
+= d\rho_0 \check{\rho}_0^{-2} e^{2 h_{0,\mathrm{f0}}}
++ \frac{2}{\omega_{\mathrm{in}}}\Bigl(\mathrm{irho0}_{m1} e^{2 h_{0,\mathrm{f0}}} + \bigl(e^{2 h_{0,\mathrm{f0}}} - 1\bigr)\Bigr) \ge 0.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each identity follows by expanding $\hat{\rho} = 1 + \rho_{m1}$, $\hat{\rho}_0 = 1 + \rho_{0,m1}$, $\check{\rho}^{-1} = 1 + \mathrm{irho}_{m1}$, $\check{\rho}_0^{-1} = 1 + \mathrm{irho0}_{m1}$, $\check{\rho}^{-1} e^{2 h_0} - 1 = \mathrm{ire2h}_{m1}$, and $\check{\rho}_0^{-1} e^{2 h_{0,\mathrm{f0}}} - 1 = \mathrm{irho0}_{m1} e^{2 h_{0,\mathrm{f0}}} + (e^{2 h_{0,\mathrm{f0}}} - 1)$, together with the identity $((1 + M)(1 - x)^{-2} - 1) + 2 x^2 (1 - x)^{-2} = (M + 2x + x^2)(1 - x)^{-2}$ applied to $(M, x) = (N_{ss,m1}, h_{s0})$, $(N_{ss0,m1}, h_{s0,\mathrm{f0}})$, and $(N_{w,m1}, h_{sw,\mathrm{f}})$; nonnegativity follows because $e^y - 1 \ge 0$ for $y \ge 0$ and every factor is nonnegative.
+\end{proof}
+
+\section{Cross-track verification, quantitative results, and reproducibility}\label{sec:results}
+
+\subsection{Exact cross-track gate contract and Lean 4 assembly}
+
+Every rational constant in the Lean 4 witness module \texttt{ExactWitness.lean} (for each theorem: $\delta_0$, $\kappa_0$, $L_2$, $\Delta p_{\mathrm{lo}}(r_{\mathrm{lean}})$, two rational gates $(|\hat{\tilde{\eta}}_k|_{\mathrm{lo}},\, w_E(k)_{\mathrm{lo}})$ per asserted mode, plus the MPFR ball-guard inequality $C_{\mathrm{inv}} r_{\mathrm{lean}} \le r_{\mathrm{guard}} = 10^{-5}$, yielding $4 + 2\cdot 2 + 1 = 9$ gates each for \Cref{thm:straight}(a) and \Cref{thm:straight}(b) and $4 + 2\cdot 4 + 1 = 13$ gates for \Cref{thm:curved}; 31 cross-track gates total, comprising 28 exact GMP \texttt{mpfr\_cmp\_q} comparisons guarded against not-a-number states plus three ball guards) was verified via exact GMP rational comparison inside Track 2 (\texttt{mpfr/\allowbreak cert\_3d\_\allowbreak stellarator\_\allowbreak nk\_mpfr.c}, stage \texttt{[NK-6]}) and cross-verified in float-free 256-bit dyadic Python inside Track 1B (\texttt{exact\_\allowbreak rational/\allowbreak cert\_3d\_\allowbreak stellarator\_\allowbreak full\_\allowbreak dyadic.py}), both of which also re-evaluated $\Delta p$ at $r_{\mathrm{lean}}$. Because $r_{\mathrm{lean}} < r_E$ in all three theorems and both balls satisfy \eqref{eq:banach-closure} within $C_{\mathrm{inv}} r \le r_{\mathrm{guard}}$, the unique fixed point in $B_{r_{\mathrm{lean}}}(0)$ coincides identically with the unique fixed point in $B_{r_E}(0)$.
+
+The Lean 4 formalization comprises eight library modules imported by the root entry file \texttt{Stellarator\allowbreak Proof.\allowbreak lean}: \texttt{Exact\allowbreak Rat.\allowbreak lean}, \texttt{Real\allowbreak Field.\allowbreak lean}, \texttt{Banach\allowbreak Contrac\allowbreak tion.\allowbreak lean}, \texttt{Main\allowbreak Theo\allowbreak rems.\allowbreak lean}, \texttt{Exact\allowbreak Wit\allowbreak ness.\allowbreak lean}, \texttt{Alge\allowbreak braic\allowbreak Piola\allowbreak Sur\allowbreak face.\allowbreak lean}, \texttt{Alge\allowbreak braic\allowbreak Re\allowbreak main\allowbreak ders.\allowbreak lean}, and the umbrella re-export module \texttt{Alge\allowbreak braic\allowbreak Iden\allowbreak ti\allowbreak ties.\allowbreak lean}, with zero external dependencies (no Mathlib), zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_\allowbreak decide}, zero custom axioms, and zero \texttt{unsafe}/\allowbreak\texttt{extern}/\allowbreak\texttt{implemented\_\allowbreak by}/\allowbreak\texttt{initialize}/\allowbreak\texttt{partial def} declarations; \texttt{\#print axioms} reported exclusively \texttt{[propext,\allowbreak\ Quot.\allowbreak sound]} for the 23 pure ring and ordered-ring algebraic theorems and \texttt{[propext,\allowbreak\ Classical.\allowbreak choice,\allowbreak\ Quot.\allowbreak sound]} for the five Banach-assembly theorems and two real-square-root tamed-weight theorems (30 exported theorems total). Rather than constructing Dedekind or Cauchy reals or introducing global axioms, \texttt{Real\allowbreak Field.\allowbreak lean} defines an Archimedean ordered-field typeclass \texttt{Ordered\allowbreak Real\allowbreak Field (R :\allowbreak\ Type)} (equipped with an order-preserving rational embedding \texttt{ofQ :\allowbreak\ ExactQ $\to$ R} and a nonnegative square-root operation \texttt{sqrt}) passed as an explicit polymorphic typeclass hypothesis \texttt{[Ordered\allowbreak Real\allowbreak Field R]}. Because this zero-Mathlib package contains no differential calculus, \Cref{sec:spaces,sec:contraction} carry out coordinate and Fr{\'e}chet differentiation analytically, and the 25 algebraic theorems in \texttt{AlgebraicPiolaSurface.\allowbreak lean} and \texttt{AlgebraicRemainders.\allowbreak lean} (\Cref{tab:app-codemap}) verify the resulting post-differentiation polynomial, multiplicative-inverse ($(1 - x)\,\mathrm{inv}_J = 1$), and ordered-ring nonnegativity identities on independent scalar jet variables: four curved-torus Piola identities (\texttt{piola\_\allowbreak theta\_\allowbreak div}, \texttt{piola\_\allowbreak phi\_\allowbreak div}, \texttt{piola\_\allowbreak Ds\_\allowbreak identity}, and \texttt{piola\_\allowbreak zero\_\allowbreak curv\_\allowbreak L0\_\allowbreak cancellation}), three surface-pressure and trace-deviation ring identities (\texttt{surface\_\allowbreak pressure\_\allowbreak jump\_\allowbreak ND\_\allowbreak identity}, \texttt{quotient\_\allowbreak rule\_\allowbreak full\_\allowbreak pressure\_\allowbreak decomp}, and \texttt{four\_\allowbreak channel\_\allowbreak dev\_\allowbreak psi\_\allowbreak identity}), fifteen positive-remainder equality and nonnegativity theorems (\texttt{core\_\allowbreak inv\_\allowbreak sq\_\allowbreak rem} plus \texttt{rem1\_\allowbreak DL\_\allowbreak diff\_\allowbreak eq}/\allowbreak\texttt{nonneg} through \texttt{rem7\_\allowbreak f3\_\allowbreak rem\_\allowbreak eq}/\allowbreak\texttt{nonneg}), two tamed-weight inequalities (\texttt{wtame\_\allowbreak submult}, \texttt{wtame\_\allowbreak tail\_\allowbreak shift}), and the tail coercivity parabola equivalence (\texttt{tail\_\allowbreak coercivity\_\allowbreak parabola\_\allowbreak equiv}).
+
+Note that \texttt{\#print axioms} verifies logical dependencies inside Lean rather than the external C11/MPFR or dyadic Python execution: in \texttt{Main\allowbreak Theorems.\allowbreak lean}, the theorem \texttt{exists\_\allowbreak unique\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak equilibrium} with arguments \texttt{(W :\allowbreak\ WitnessData)} and \texttt{(C :\allowbreak\ Stellarator\allowbreak Cert\allowbreak Interface R W)} (and its curved counterpart \texttt{exists\_\allowbreak unique\_\allowbreak curved\_\allowbreak toroidal\_\allowbreak stellarator} with arguments \texttt{(W :\allowbreak\ Curved\allowbreak Witness\allowbreak Data)} and \texttt{(C :\allowbreak\ Curved\allowbreak Stellarator\allowbreak Cert\allowbreak Interface R W)}, instantiated on \texttt{witness\_\allowbreak theorem1a}, \texttt{witness\_\allowbreak theorem1b}, and \texttt{witness\_\allowbreak theorem2\_\allowbreak curved} in \texttt{Exact\allowbreak Witness.\allowbreak lean}) takes as typed record fields the complete normed space \texttt{E\_\allowbreak space}, the operator \texttt{T\_\allowbreak map}, and the continuum hypotheses \texttt{cert\_\allowbreak residual} ($\|T(0)\|_E \le \delta_0$), \texttt{cert\_\allowbreak ball\_\allowbreak growth} ($\|T(v)-T(0)\|_E \le (\kappa_0 + \frac{1}{2}L_2 r_{\mathrm{lean}})r_{\mathrm{lean}}$ on $B_{r_{\mathrm{lean}}}(0)$), \texttt{cert\_\allowbreak contraction} ($\|T(v_1)-T(v_2)\|_E \le K_{\mathrm{lip}}\|v_1-v_2\|_E$ on $B_{r_{\mathrm{lean}}}(0)$), \texttt{cert\_\allowbreak pressure\_\allowbreak lo} ($\Delta p(\tilde{\eta}+v) \ge \mathrm{dp\_lo}$ on $B_{r_{\mathrm{lean}}}(0)$), and the mode-projection bounds \texttt{cert\_\allowbreak eta21\_\allowbreak tri}, \texttt{cert\_\allowbreak eta32\_\allowbreak tri} (plus \texttt{cert\_\allowbreak eta10\_\allowbreak tri}, \texttt{cert\_\allowbreak eta11\_\allowbreak tri} in the curved record) asserting $|\hat{\tilde{\eta}}_k|_{\mathrm{lo}} \le |\hat{\eta}_k(\tilde{\eta}+v)| + \|v\|_E / w_E(k)_{\mathrm{lo}}$. Lean kernel-checks the exact rational certificate fields via \texttt{decide} and proves $\exists!\, v \in B_{r_{\mathrm{lean}}}(0)$ with $T(v) = v$, $\Delta p(\tilde{\eta}+v) > 0$, and strict nonvanishing of each asserted mode, while the separately trusted Track 2 MPFR and Track 1B dyadic certifiers discharge the continuum ODE, Bochner $H^2_s$, and Chebyshev--Fourier evaluation hypotheses of \texttt{Stellarator\allowbreak Cert\allowbreak Interface}.
+
+\subsection{Certified quantitative results and analytic-to-code contract}
+
+\Cref{tab:main-results} compiles the certified 192-bit MPFR bounds, the exact rational Lean 4 gates, and the exact rational Banach closures from a single locked-manifest replay of \texttt{replay\_all.sh}, while \Cref{tab:contract} publishes the intermediate analytic-to-code contract quantities (witness bulk perturbation ratios, witness $L_0$-harmonicity and Bochner potential error bounds, ball-invertibility guards, pressure Lipschitz bounds, and terminal mode-nonvanishing triples) so every subtraction and ball guard can be inspected directly. Note that the pressure Lipschitz constant $L_{\Delta p} \approx 811\text{--}1500$ in \Cref{tab:contract} is a conservative first-principles $\ell^1_{1/2}$ quotient-rule bound over $B_{r_E}(0)$, so the continuation margin $L_{\Delta p} r_E \sim 10^{-8}\text{--}10^{-6}$ accounts for most of the certified gap below the flat reference jump $1/8 = 0.125$ compared with the physical $O(\epsilon^2)$ witness shift $\Delta p(\tilde{\eta}) - 1/8$. Finally, \Cref{tab:track1} records the Track 1A exact-$\Q$ flat-center ($\tilde{\eta} = 0$) quantitative-IFT baseline and pipeline regression suite: because centering each ball at the unperturbed circular cylinder $\tilde{\eta} = 0$ leaves an $O(\epsilon)$ residual $\|F(0)\|$, the certified ball radius $r$ exceeds $\epsilon$ in every row and saturates at $\epsilon = 2.5\times 10^{-8}$ ($T_{\mathrm{self}}/r = 0.8523$, $K_{\mathrm{lip}} = 0.8349$ in \texttt{piola32.py}), certifying existence near $\eta = 0$ without separating individual 3D harmonics from zero and illustrating the $8{,}000\times$ amplitude gain and $10^{-11}\text{--}10^{-9}$ radius tightening achieved by centering \Cref{thm:straight,thm:curved} on $\tilde{\eta} \neq 0$.
+
+\begin{table}[t]
+\centering
+\caption{Certified Track 2 (192-bit MPFR) bounds, exact rational \texttt{[NK-6]} / Lean 4 gates, and exact Lean Banach closures for \Cref{thm:straight,thm:curved}. All MPFR rows print directed outward-rounded displays (\texttt{RU} upward for upper bounds and $r_E = 2\delta_0/(1-\kappa_0)$, \texttt{RD} downward for lower bounds) from 192-bit internal values; evaluating $2\delta_0/(1-\kappa_0)$ from the four-digit upward-rounded $\delta_0$ and five-digit $\kappa_0$ displays gives $2.1114\times 10^{-11}$, $1.2859\times 10^{-9}$, and $9.7227\times 10^{-10}$, all of which also satisfy \eqref{eq:banach-closure}.}
+\label{tab:main-results}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Quantity & \shortstack{\Cref{thm:straight}(a)\\($\epsilon = 10^{-4}$)} & \shortstack{\Cref{thm:straight}(b)\\($\epsilon = 2\times 10^{-4}$)} & \shortstack{\Cref{thm:curved}\\($\kap = \epsilon = 10^{-4}$)} \\
+\midrule
+Core geometry & Solid core (Bessel) & Solid core (Bessel) & Toroidal shell ($r_0 = 1/2$) \\
+$\|F(\tilde{\eta})\|_{1/2}$ (MPFR / gate) & $\le 3.375\times 10^{-12}$ / $34/10^{13}$ & $\le 5.643\times 10^{-11}$ / $57/10^{12}$ & $\le 3.015\times 10^{-11}$ / $31/10^{12}$ \\
+Tier 1 $\kappa_{\mathrm{tail}}$ ($k_0 \ge 10$) & $\le 0.37245$ & $\le 0.91223$ & $\le 0.93798$ \\
+Tier 2 $\kappa_{\mathrm{T2}}$ (modes) & $\le 0.68030$ ($295$) & $\le 0.65327$ ($272$) & $\le 0.69853$ ($265$) \\
+Tier 3 $\kappa_{\mathrm{T3}}$ (modes, worst) & $\le 0.00574$ ($13$, $(-2,1)$) & $\le 0.01216$ ($36$, $(-2,1)$) & $\le 0.00697$ ($43$, $(-3,1)$) \\
+$\kappa_0$ (MPFR / gate) & $\le 0.68030$ / $6804/10^4$ & $\le 0.91223$ / $9123/10^4$ & $\le 0.93798$ / $9380/10^4$ \\
+$L_2$ (MPFR / gate) & $\le 5.1454\times 10^6$ / $5.2\times 10^6$ & $\le 1.0097\times 10^7$ / $1.01\times 10^7$ & $\le 9.7741\times 10^6$ / $9.8\times 10^6$ \\
+Ball radius $r_E$ / $r_{\mathrm{lean}}$ & $\le 2.1108\times 10^{-11}$ / $2\times 10^{-11}$ & $\le 1.2859\times 10^{-9}$ / $7.5\times 10^{-10}$ & $\le 9.7194\times 10^{-10}$ / $7\times 10^{-10}$ \\
+Lean $T_{\mathrm{self}}/r_{\mathrm{lean}}$ (exact) & $212613/250000 = 0.850452$ & $79367/80000 = 0.9920875$ & $690001/700000 \approx 0.985716$ \\
+Lean $K_{\mathrm{lip}}$ (exact) & $85063/125000 = 0.680504$ & $7359/8000 = 0.919875$ & $47243/50000 = 0.94486$ \\
+$\Delta p^*$ (MPFR / gate) & $\ge 0.12499997$ / $124999/10^6$ & $\ge 0.12499805$ / $124998/10^6$ & $\ge 0.12499880$ / $124998/10^6$ \\
+$|\hat{\eta}^*_{2,1}|$ (MPFR) & $\ge 9.59493 \times 10^{-5}$ & $\ge 1.91898 \times 10^{-4}$ & $\ge 9.34906 \times 10^{-5}$ \\
+$|\hat{\eta}^*_{-3,2}|$ (MPFR) & $\ge 1.74439 \times 10^{-5}$ & $\ge 3.48872 \times 10^{-5}$ & $\ge 1.68995 \times 10^{-5}$ \\
+$|\hat{\eta}^*_{1,0}|$ (MPFR) & N/A (straight) & N/A (straight) & $\ge 2.13625\times 10^{-4}$ \\
+$|\hat{\eta}^*_{1,1}|$ (MPFR) & N/A (straight) & N/A (straight) & $\ge 1.29372\times 10^{-8}$ \\
+\texttt{[NK-6]} cross-track gates & $9 / 9$ PASS & $9 / 9$ PASS & $13 / 13$ PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Analytic-to-code contract, ball-invertibility guards, and terminal mode-nonvanishing triples $(|\hat{\tilde{\eta}}_k|_{\mathrm{lo}},\, w_E(k)_{\mathrm{lo}},\, (r_E/w_E(k))_{\mathrm{hi}})$ from \texttt{REPLAY\_CERTIFICATE.log}. Each $(r_E/w_E)_{\mathrm{hi}}$ entry prints the four-digit upward-rounded bound logged verbatim by Track 1B from its dyadic trial radius $r_{E,\mathrm{1B}}$ (which dominates both Track 2's 192-bit MPFR quotient and the quotient of Track 2's five-digit $r_E$ display in \Cref{tab:main-results} by $w_{E,\mathrm{lo}}$, whereas Track 2's terminal summary prints three-digit \texttt{\%.2RUe} rounded displays), so every six-digit $|\hat{\eta}^*_k|$ lower bound in \Cref{tab:main-results} reproduces directly by subtracting the third entry from the first. Throughout $B_{r_E}(0)$, $r_{3/2} := C_{\mathrm{inv}} r_E \le r_{\mathrm{guard}} = 10^{-5}$, under which \texttt{ball\_l2\_iv.h} enforces $J > 0$, $\rho > 0$, $q_{\mathrm{ball},\pm} < 1$, and $D > 0$ via downward-rounded \texttt{MPFR\_RNDD} positivity guards.}
+\label{tab:contract}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.275\textwidth}ccc@{}}
+\toprule
+Contract / terminal quantity & \begin{tabular}[b]{@{}c@{}}\Cref{thm:straight}(a)\\($\epsilon = 10^{-4}$)\end{tabular} & \begin{tabular}[b]{@{}c@{}}\Cref{thm:straight}(b)\\($\epsilon = 2\times 10^{-4}$)\end{tabular} & \begin{tabular}[b]{@{}c@{}}\Cref{thm:curved}\\($\kap = \epsilon = 10^{-4}$)\end{tabular} \\
+\midrule
+Witness Neumann ratios $(q_{\mathrm{glob},+}, q_{\mathrm{glob},-})$ & $(0.0730,\, 0.0365)$ & $(0.1461,\, 0.0731)$ & $(0.1093,\, 0.1281)$ \\
+\addlinespace[2pt]
+$\|L_0\tilde{h}_\pm\|_{\ell^1_0(L^2_s)}$ ($A_+$, $A_-$) & \begin{tabular}[t]{@{}c@{}}$(1.03\times 10^{-15},$\\$3.24\times 10^{-16})$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$(2.09\times 10^{-15},$\\$6.26\times 10^{-16})$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$(1.41\times 10^{-15},$\\$8.58\times 10^{-16})$\end{tabular} \\
+\addlinespace[2pt]
+Witness potential error $(\|\delta\phi_+\|_{B_0}, \|\delta\phi_-\|_{B_0})$ & \begin{tabular}[t]{@{}c@{}}$(\le 3.83\times 10^{-13},$\\$\le 1.76\times 10^{-14})$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$(\le 6.48\times 10^{-12},$\\$\le 2.45\times 10^{-13})$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$(\le 3.03\times 10^{-12},$\\$\le 4.02\times 10^{-13})$\end{tabular} \\
+\addlinespace[2pt]
+Ball $\ellone{3/2}$ radius $r_{3/2} = C_{\mathrm{inv}} r_E$ ($\le 10^{-5}$) & $\le 5.205\times 10^{-10}$ & $\le 3.171\times 10^{-8}$ & $\le 2.257\times 10^{-8}$ \\
+Pressure Lipschitz bound $L_{\Delta p}$ on $B_{r_E}(0)$ & $\le 811.31$ & $\le 1499.89$ & $\le 1223.80$ \\
+\addlinespace[2pt]
+Mode $(2,1)$: $|\hat{\tilde{\eta}}|_{\mathrm{lo}}$ / $w_{E,\mathrm{lo}}$ / $(r_E/w_E)_{\mathrm{hi}}$ & \begin{tabular}[t]{@{}c@{}}$9.594931\times 10^{-5}$ / $4.119470$\\$/\;5.125\times 10^{-12}$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$1.918986\times 10^{-4}$ / $4.119470$\\$/\;3.123\times 10^{-10}$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$9.349092\times 10^{-5}$ / $4.227794$\\$/\;2.299\times 10^{-10}$\end{tabular} \\
+\addlinespace[2pt]
+Mode $(-3,2)$: $|\hat{\tilde{\eta}}|_{\mathrm{lo}}$ / $w_{E,\mathrm{lo}}$ / $(r_E/w_E)_{\mathrm{hi}}$ & \begin{tabular}[t]{@{}c@{}}$1.744392\times 10^{-5}$ / $2.263862$\\$/\;9.326\times 10^{-12}$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$3.488785\times 10^{-5}$ / $2.263862$\\$/\;5.682\times 10^{-10}$\end{tabular} & \begin{tabular}[t]{@{}c@{}}$1.689999\times 10^{-5}$ / $2.336725$\\$/\;4.160\times 10^{-10}$\end{tabular} \\
+\addlinespace[2pt]
+Mode $(1,0)$: $|\hat{\tilde{\eta}}|_{\mathrm{lo}}$ / $w_{E,\mathrm{lo}}$ / $(r_E/w_E)_{\mathrm{hi}}$ & N/A (straight) & N/A (straight) & \begin{tabular}[t]{@{}c@{}}$2.136294\times 10^{-4}$ / $0.235702$\\$/\;4.124\times 10^{-9}$\end{tabular} \\
+\addlinespace[2pt]
+Mode $(1,1)$: $|\hat{\tilde{\eta}}|_{\mathrm{lo}}$ / $w_{E,\mathrm{lo}}$ / $(r_E/w_E)_{\mathrm{hi}}$ & N/A (straight) & N/A (straight) & \begin{tabular}[t]{@{}c@{}}$1.310870\times 10^{-8}$ / $5.669186$\\$/\;1.715\times 10^{-10}$\end{tabular} \\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Track 1A (pure exact-$\Q$ Python, zero IEEE-754 arithmetic) flat-center ($\tilde{\eta} = 0$) quantitative-IFT baseline and regression suite for straight solid-core equilibria. Centering at $\tilde{\eta} = 0$ (in $\|\cdot\|_{5/2}$ for the first three rows and $\|\cdot\|_E$ for \texttt{piola32.py}) yields $r > \epsilon$, certifying existence near $0$ without separating 3D harmonics. Unlike \eqref{eq:banach-closure} in \Cref{tab:main-results}, Track 1A chooses trial radii directly ($r_E = \frac{5}{2} L_{\mathrm{lin}}$ in \texttt{piola32.py}) and bounds $T_{\mathrm{self}} = L_{\mathrm{lin}} + N_{\mathrm{nl}}(r)$ directly on $B_r(0)$ separately from $K_{\mathrm{lip}}$, so $T_{\mathrm{self}}/r$ need not equal $(1 + K_{\mathrm{lip}})/2$.}
+\label{tab:track1}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Script suffix & Formulation & Certified $\epsilon$ & First-order $r_2\epsilon$ & Certified ball radius $r$ & Closure ($T_{\mathrm{self}}/r$, $K_{\mathrm{lip}}$) \\
+\midrule
+\texttt{stage1.py} & Direct cylindrical & $10^{-11}$ & $2\times 10^{-11}$ & $r_{5/2} \approx 2.2659\times 10^{-10}$ & $0.7860$, $0.1481$ \\
+\texttt{logradial.py} & Log-radial Bochner (fixed $r$) & $1/(2\times 10^9)$ & $10^{-9}$ & $r_{5/2} \approx 2.2576\times 10^{-8}$ & $0.8943$, $0.2951$ \\
+\texttt{logradial.py} & Log-radial Bochner (opt.\ ball) & $10^{-9}$ & $2\times 10^{-9}$ & $r_{5/2} \approx 7.5252\times 10^{-8}$ & $0.9626$, $0.8569$ \\
+\texttt{piola32.py} & Piola $\ellone{3/2}$ + $E$-norm & $1/(4\times 10^7)$ & $5\times 10^{-8}$ & $r_E \approx 2.9927\times 10^{-7}$ & $0.8523$, $0.8349$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Numerical enclosure boundary, independent cross-checks, and reproducibility}
+
+The Track 2 numerical trust boundary rests on four deterministic interval-enclosure invariants (\texttt{mpfr/mpfr\_iv.h}, \texttt{cheb\_fourier\_iv.h}, \texttt{sf\_field\_iv.h}, \texttt{witness\_iv.h}, and \texttt{ode\_bessel\_iv.h}; \Cref{tab:app-codemap}): (i) for $s_b - s_a = S$, every radial function on $[s_a, s_b]$ is enclosed as a degree-$16$ Chebyshev polynomial plus a nonnegative supremum bound \texttt{tail}, where Chebyshev multiplication $T_p T_q = \frac{1}{2}T_{p+q} + \frac{1}{2}T_{|p-q|}$ accumulates all terms with $p+q > 16$ and all remainder cross-terms into \texttt{tail} under upward rounding, radial $L^2([s_a, s_b])$ upper bounds multiply the exact rational $[-1,1]$ Gram quadratic form $\sum_{p,q} c_p c_q G_{pq}$ ($G_{pq} = \int_{-1}^1 T_p(t)T_q(t)\,dt$) by the change-of-variables Jacobian $(s_b - s_a)/2 = S/2$ before taking the upward-rounded square root and adding $\sqrt{S}\cdot\textnormal{\texttt{tail}}$ (\texttt{cheb\_l2\_norm\_upper}), and \texttt{cheb\_deriv\_s} enforces \texttt{iv\_require(mpfr\_zero\_p(f->tail))} so differentiation acts only on exact finite polynomials; (ii) every three-dimensional field tracks the canonical Fourier box $|m| \le 12$, $0 \le n \le 10$ plus upward-rounded supremum remainders \texttt{rem\_0} ($\ell^1_0(C^0_s)$) and \texttt{rem\_12} ($\ell^1_{1/2}(C^0_s)$), into which all out-of-box convolution modes, pruned dust modes (\texttt{sf\_prune\_to\_rem}), and exponential power-series geometric tails (\texttt{sf\_exp\_small}) are accumulated directly using upward-rounded out-of-box weights $\sqrt{\omega(m,n)}$; (iii) text witness coefficients enter as exact GMP rationals via \texttt{mpq\_set\_exact\_str} into 192-bit intervals, and \texttt{solve\_1d\_ode\_cheb\_certified} converts binary64 Lobatto collocation guesses into exact 192-bit point polynomials (\texttt{tail} $= 0$) and certifies them a posteriori via the Bochner $H^2_s$ residual formula; and (iv) \texttt{iv\_check} and \texttt{iv\_require} abort on not-a-number (\texttt{NaN}) or infinite (\texttt{Inf}) states, inverted intervals, or nonpositive denominators, while printed upper and lower certificate bounds use MPFR directed rounding specifiers (\texttt{RU} upward and \texttt{RD} downward).
+
+As independent regression tests alongside these interval proofs, 60-digit Cartesian finite-difference evaluations of $\Delta_{\R^3}\Phi_\pm$, $\B_\pm\cdot\n$, and $\frac{1}{2}(|\B_+|^2 - |\B_-|^2)$ across $250$ bulk points per annulus and $250$ surface points per witness confirmed zero pointwise violations against the Chebyshev--Wiener $L^\infty$ residual enclosures (noting that Track 2 itself certifies continuum radial-$L^2_s$ Bochner residuals rather than sampled pointwise residuals). An independent split-complex-step spectral Jacobian audit verified that every tested routed Tier 3 column lay strictly below its certified $\kappa_{m,n}$ bound (margins $1.12\times$ to $4.54\times$), and an independent 1024-bit MPFR audit of all seven cancellation-free positive remainders in \Cref{prop:pos-rem} across all 308 low modes and the $k_0 = 10$ tail point, both annuli, and all three witnesses ($7 \times 309 \times 2 \times 3 = 12{,}978$ evaluations plus $7 \times 2 \times 5 = 70$ zero-witness checks across five representative modes) confirmed zero under-rounded evaluations and maximum relative over-approximation $1.674 \times 10^{-57}$.
+
+The complete three-track proof kit (45 source, witness, script, Lean 4, and documentation files locked by \texttt{MANIFEST.sha256}, including the eight modular float-free 256-bit dyadic Python cross-certification files in \texttt{exact\_rational/} that independently re-certified \Cref{thm:straight,thm:curved} and all 31 rational gates in $155.73$ seconds with matching printed $\kappa_0$, $L_2$, $L_{\Delta p}$, and $\Delta p^*$ bounds and slightly wider dyadic trial balls $r_{E,\mathrm{1B}} \le 2.1112\times 10^{-11}$, $1.2864\times 10^{-9}$ (from $\delta_0 \le 5.646\times 10^{-11} < 57/10^{12}$), and $9.7197\times 10^{-10}$ that likewise close \eqref{eq:banach-closure} and yield the $(r_E/w_E)_{\mathrm{hi}}$ bounds of \Cref{tab:contract}, verified pre- and post-replay by \texttt{replay\_all.sh}) replayed from a clean build in under nine minutes on Apple Silicon via \texttt{bash ./replay\_all.sh} with either \texttt{clang} or GNU \texttt{gcc} (C11, verified under Apple \texttt{clang} and GNU \texttt{gcc} 16.2.0 with \texttt{-Wall -Wextra -Werror}), GMP/MPFR, Python 3.9+, and Lean 4.35.0, and exited with code 0, zero compiler warnings, and 31/31 cross-track gate passes in both Track 1B and Track 2. Cross-module adversarial code and proof auditing during software development also used generative artificial intelligence (AI) assistants, as detailed in the Acknowledgments section.
+
+\section{Concluding remarks}\label{sec:conclusion}
+
+For the sharp-boundary net-current vacuum MHD free-boundary problem seeking a genuinely three-dimensional plasma--vacuum interface $\eta^*$ with stellarator reflection symmetry and harmonic potentials $\Phi_\pm^*$ with strictly positive pressure jump inside prescribed two-helicity conducting walls, we established constructive computer-assisted existence and local uniqueness proofs in the energy-adapted Wiener--Sobolev norm $\|\cdot\|_E$ around explicit rational cosine profiles $\tilde{\eta}$ (\Cref{app:witnesses}) at specified perturbative shaping amplitudes in straight solid-core geometry ($\epsilon \in \{10^{-4}, 2\times 10^{-4}\}$, restricted to axial period $2\pi\Reff$) and weakly curved Euclidean $\R^3$ conducting-shell geometry ($R_0/r_1 = 10{,}000$, restricted to the $\Nfp = 5{,}000$ single-period sector, $\epsilon = 10^{-4}$), together with global straight-cylinder reference-symbol coercivity at four representative parameter configurations (which concerns the flat reference operator on a single period rather than nonlinear toroidal existence or full-torus dynamical MHD stability). In a transverse-shear regime where $D_0$ is an isomorphism and qualitative small-$\epsilon$ existence follows from the implicit function theorem without small divisors, these certificates complement the qualitative stepped-pressure existence theory of Bruno and Laurence~\cite{BrunoLaurence1996} with explicit non-asymptotic Newton--Kantorovich radii, certified separation of individual three-dimensional harmonics from zero, deterministic 192-bit MPFR and float-free 256-bit dyadic continuum verification, and kernel-checked Lean 4 algebraic-identity and Banach-contraction proofs.
+
+Several natural extensions remain open. First, the contraction data in \Cref{tab:main-results,tab:contract} isolate the immediate analytical bottleneck: the bulk Neumann ratios remain modest ($q_{\mathrm{glob}} \le 0.1461$) and the Tier 3 exact linearized low-mode columns are two orders of magnitude below unity ($\kappa_{\mathrm{T3}} \le 0.00574\text{--}0.01216$), whereas the scalar Tier 1 infinite-tail bound $\kappa_{\mathrm{tail}}$ grows superlinearly with wall shaping ($0.37245 \to 0.91223$ from $\epsilon = 10^{-4}$ to $2\times 10^{-4}$) and consumes $0.566$ of contraction margin upon turning on $\kap = 10^{-4}$ ($0.37245 \to 0.93798$, approaching unity near $\kap \approx 1.1\times 10^{-4}$). Reaching moderately larger shaping amplitudes and curvature therefore first requires tightening the analytical tail majorant rather than changing the physics, specifically by increasing the finite-mode cutoff $K_N$ and replacing the isotropic $A_-$ tail floor $\mu \ge k_0/2$ and uniform tamed shift majorants with anisotropic high-frequency pseudodifferential symbol asymptotics; once toroidal curvature reaches $\kap \gtrsim 10^{-3}$ on the path toward compact aspect ratios ($R_0 / r_1 \sim 5\text{--}10$), where $q_{\mathrm{glob}}$ itself approaches unity, the diagonal straight-cylinder bulk preconditioner $(L_0, D_0)$ must in addition be replaced by a coupled curved-torus operator preconditioner (and currentless shaping-generated rotational transform will require nonzero interior shear or multi-harmonic vacuum fields without a net toroidal surface current). Second, extending the Piola pull-back and Bochner estimates from vacuum ($\mu_{\mathrm{Bel}} = 0$) to Beltrami force-free fields ($\nabla \times \B = \mu_{\mathrm{Bel}} \B$ with nonzero Beltrami constant $\mu_{\mathrm{Bel}}$) would cover the full stepped-pressure MRxMHD hierarchy of~\cite{Dewar2008,Hudson2012}. Third, while the curved-torus Piola, surface-pressure, four-channel trace-deviation, tamed-weight, and positive-remainder algebraic identities were formalized in Lean 4 here, formalizing the continuum Bessel ODE analysis, the Bochner $H^2_s$ estimates, and the Chebyshev--Fourier Banach-algebra evaluation directly inside Lean 4 would eliminate the remaining cross-track trust boundary between Track 1B, Track 2, and Track 3.
+
+\section*{Data availability statement}
+
+All certified Fourier--Chebyshev witness files, exact-$\Q$ Python certifiers, 256-bit dyadic Python certifiers, 192-bit C11/MPFR certifiers, standalone zero-Mathlib Lean 4 formalization, analytical proof documentation, and deterministic replay logs supporting the findings of this study (45 files locked by \texttt{MANIFEST.\allowbreak sha256}, \mbox{SHA-256} digest \texttt{32f4\allowbreak fe8d\allowbreak 9007\allowbreak 53be\allowbreak 665a\allowbreak 3239\allowbreak bac0\allowbreak 7e96\allowbreak 536f\allowbreak ef2b\allowbreak 5c66\allowbreak a489\allowbreak e1b3\allowbreak c83e\allowbreak b503\allowbreak 34c6}, together with the reference \texttt{REPLAY\_\allowbreak CERTIFICATE.\allowbreak log}, \mbox{SHA-256} \texttt{329c\allowbreak ec87\allowbreak b856\allowbreak e662\allowbreak 089e\allowbreak 41c4\allowbreak f701\allowbreak 14d2\allowbreak 7b27\allowbreak 7fb9\allowbreak 6ad0\allowbreak 15a6\allowbreak 2185\allowbreak cf3b\allowbreak f495\allowbreak 4d01}) are packaged in the deterministic reproducibility archive \texttt{stellarator\_\allowbreak cap\_\allowbreak kit\_\allowbreak v1.1.\allowbreak tar.\allowbreak gz} with \mbox{SHA-256} digest \texttt{ee53\allowbreak 2f09\allowbreak 1f8c\allowbreak 3af7\allowbreak bb8f\allowbreak a8c5\allowbreak 97ba\allowbreak 7a66\allowbreak 257e\allowbreak 90c8\allowbreak 8cc6\allowbreak f8a9\allowbreak a485\allowbreak 4de5\allowbreak 0409\allowbreak eef1}, supplied for peer review as supplementary material and archived on Zenodo under persistent digital object identifier (DOI) \href{https://doi.org/10.5281/zenodo.24992541}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24992541}}.
+
+\section*{Acknowledgments}
+
+\emph{Funding.} This work was conducted as independent research outside of and unrelated to the author's employment and received no external grant or institutional funding.
+
+\emph{Conflict of interest.} The author declares no competing financial or non-financial interests.
+
+\emph{Generative AI disclosure statement.} During the research workflow and preparation of this manuscript, the author used generative AI coding and auditing assistants from three model families (Anthropic Claude Opus, Google Gemini, and Alibaba Qwen) to support C11/MPFR, Python, and Lean 4 software implementation, cross-module adversarial code and proof review (which identified and guided repairs for \Cref{lem:whole-annulus}, \Cref{lem:outer-half}, \Cref{lem:opp-face}(2), \Cref{lem:core-traces}(3), \Cref{lem:dev-psi}, and \Cref{prop:pos-rem}), vector figure drafting (where \Cref{fig:geom-spectrum}(a) is a conceptual schematic and \Cref{fig:geom-spectrum}(b) and \Cref{fig:tiers} plot exact certified data from \Cref{thm:curved} and \Cref{tab:main-results,tab:contract}), and manuscript drafting. No physical or experimental data were generated by AI; every mathematical derivation in this article was checked step by step, and the quantitative certificate bounds were verified according to the track separation in \Cref{sec:intro}: Track 2 C11/MPFR and Track 1B 256-bit dyadic Python certified all continuum PDE bounds and cross-track gates for \Cref{thm:straight,thm:curved} (with Track 2 also certifying \Cref{thm:coercivity} and Track 1A exact-$\Q$ Python certifying the complementary small-amplitude progression), and Track 3 Lean 4 kernel-checked the algebraic identities, abstract Banach assembly, and exact rational implications. The author reviewed, validated, and critically assessed all AI-assisted outputs and takes full responsibility for the content of the manuscript.
+
+\appendix
+\crefalias{section}{appendix}
+
+\section{Exact interface witness coefficients}\label{app:witnesses}
+
+In \Cref{thm:straight,thm:curved}, each approximate equilibrium interface is the finite zero-mean even-cosine polynomial
+\[
+\tilde{\eta}(\theta, \phi) = \sum_{(m,n)\in\Lambda_+} \hat{\tilde{\eta}}_{m,n}\cos(m\theta + n\phi),
+\qquad
+\hat{\tilde{\eta}}_{m,n} \in \Q,
+\]
+whose nonzero coefficients are stored as exact base-$10$ scientific-notation rationals $a \cdot 10^{-e} \in \Q$ ($a \in \Z$, $e \in \N$) under the \texttt{ETA\_COUNT} header of the three locked witness files in \texttt{stellarator\_\allowbreak cap\_\allowbreak kit\_\allowbreak v1.1.\allowbreak tar.\allowbreak gz} (accompanied by the degree-$16$ Chebyshev--Fourier bulk coordinate and potential polynomials $\tilde{h}_\pm, \tilde{u}_\pm$) and parsed without binary64 conversion via \texttt{mpq\_\allowbreak set\_\allowbreak exact\_\allowbreak str} in Track 2 and exact integer/rational parsing in Track 1B:
+\begin{itemize}
+\item $\tilde{\eta}^{(1\mathrm{a})}$ (\Cref{thm:straight}(a), \texttt{scratch/\allowbreak witness\_\allowbreak straight\_\allowbreak 1e4.txt}, $12$ modes): \mbox{SHA-256} digest \texttt{8790\allowbreak 31b2\allowbreak 7b40\allowbreak a949\allowbreak e1c7\allowbreak edf3\allowbreak 7121\allowbreak 9288\allowbreak 1cac\allowbreak b987\allowbreak 6ef6\allowbreak 9d43\allowbreak cbbc\allowbreak 6238\allowbreak c689\allowbreak 7c75}.
+\item $\tilde{\eta}^{(1\mathrm{b})}$ (\Cref{thm:straight}(b), \texttt{scratch/\allowbreak witness\_\allowbreak straight\_\allowbreak 2e4.txt}, $12$ modes): \mbox{SHA-256} digest \texttt{bd54\allowbreak d0eb\allowbreak e563\allowbreak 0328\allowbreak 2dfa\allowbreak 7969\allowbreak 54db\allowbreak 01bc\allowbreak bb61\allowbreak 9d87\allowbreak 7654\allowbreak 5040\allowbreak e3a4\allowbreak ae8a\allowbreak a62a\allowbreak f073}.
+\item $\tilde{\eta}^{(2)}$ (\Cref{thm:curved}, \texttt{scratch/\allowbreak witness\_\allowbreak curved\_\allowbreak 1e4.txt}, $30$ modes): \mbox{SHA-256} digest \texttt{4134\allowbreak 10a4\allowbreak 6690\allowbreak 8e92\allowbreak c657\allowbreak 9461\allowbreak 9d44\allowbreak 0c24\allowbreak 138b\allowbreak a286\allowbreak e721\allowbreak 554d\allowbreak 1d9c\allowbreak dc9a\allowbreak 639c\allowbreak 02de}.
+\end{itemize}
+Because all $12$ active modes of $\tilde{\eta}^{(1\mathrm{a})}$ and $\tilde{\eta}^{(1\mathrm{b})}$ form a subset of the $30$ active modes of $\tilde{\eta}^{(2)}$, \Cref{tab:app-witness} prints every nonzero rational interface coefficient $\hat{\tilde{\eta}}_{m,n}$ of all three witnesses verbatim (entries equal to $0$ vanish identically in the straight-cylinder witnesses).
+
+\begin{table}[htbp]
+\centering
+\caption{Complete exact rational cosine coefficients $\hat{\tilde{\eta}}_{m,n} \in \Q$ of the three interface witnesses $\tilde{\eta}^{(1\mathrm{a})}$, $\tilde{\eta}^{(1\mathrm{b})}$, and $\tilde{\eta}^{(2)}$ used as the contraction centers in \Cref{thm:straight,thm:curved} (all modes $(m,n) \in \Lambda_+$ not listed vanish identically).}
+\label{tab:app-witness}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Mode $(m,n)$ & $\hat{\tilde{\eta}}^{(1\mathrm{a})}_{m,n}$ (\Cref{thm:straight}(a)) & $\hat{\tilde{\eta}}^{(1\mathrm{b})}_{m,n}$ (\Cref{thm:straight}(b)) & $\hat{\tilde{\eta}}^{(2)}_{m,n}$ (\Cref{thm:curved}) \\
+\midrule
+$(1,0)$ & $0$ & $0$ & \texttt{2.13629411706431626e-04} \\
+$(2,0)$ & $0$ & $0$ & \texttt{-1.07995072691794200e-08} \\
+$(3,0)$ & $0$ & $0$ & \texttt{-1.29301291514541854e-12} \\
+$(7,0)$ & \texttt{-1.08667912141539148e-12} & \texttt{-8.69407339057845995e-12} & \texttt{-1.07495351191232896e-12} \\
+$(-6,1)$ & $0$ & $0$ & \texttt{-2.93552550627237158e-12} \\
+$(-5,1)$ & \texttt{-4.40400292927972226e-09} & \texttt{-1.76160062711926716e-08} & \texttt{-4.13853818608566312e-09} \\
+$(-4,1)$ & $0$ & $0$ & \texttt{4.82070378748141147e-13} \\
+$(0,1)$ & $0$ & $0$ & \texttt{2.35139696410074122e-12} \\
+$(1,1)$ & $0$ & $0$ & \texttt{-1.31087028058308140e-08} \\
+$(2,1)$ & \texttt{9.59493107337364972e-05} & \texttt{1.91898627822630768e-04} & \texttt{9.34909250491706468e-05} \\
+$(3,1)$ & $0$ & $0$ & \texttt{1.29563885361500329e-08} \\
+$(4,1)$ & $0$ & $0$ & \texttt{-8.17898950050208488e-13} \\
+$(-5,2)$ & $0$ & $0$ & \texttt{-1.48314356799922789e-12} \\
+$(-4,2)$ & $0$ & $0$ & \texttt{-4.43730501788843919e-10} \\
+$(-3,2)$ & \texttt{1.74439240256224686e-05} & \texttt{3.48878570878185439e-05} & \texttt{1.68999910736715642e-05} \\
+$(-2,2)$ & $0$ & $0$ & \texttt{-2.26615106294889996e-09} \\
+$(3,2)$ & $0$ & $0$ & \texttt{-7.41006862979933479e-13} \\
+$(4,2)$ & \texttt{3.19124133849637301e-09} & \texttt{1.27649667679386017e-08} & \texttt{3.49081634773595271e-09} \\
+$(5,2)$ & $0$ & $0$ & \texttt{3.93755161202279751e-13} \\
+$(-8,3)$ & \texttt{-1.97075147931401155e-13} & \texttt{-1.57683110868880298e-12} & \texttt{-1.69022685366585542e-13} \\
+$(-2,3)$ & $0$ & $0$ & \texttt{1.62892247958539061e-12} \\
+$(-1,3)$ & \texttt{1.08067719634997618e-09} & \texttt{4.32270612708029003e-09} & \texttt{8.25985801236764018e-10} \\
+$(0,3)$ & $0$ & $0$ & \texttt{4.25357333006244432e-13} \\
+$(6,3)$ & \texttt{5.93809549594118002e-14} & \texttt{4.74995451303170038e-13} & \texttt{5.47454767404339402e-14} \\
+$(-7,4)$ & $0$ & $0$ & \texttt{-7.52074587510126872e-13} \\
+$(-6,4)$ & \texttt{-6.59341126142823084e-10} & \texttt{-2.63736363302642010e-09} & \texttt{-6.72322989331060272e-10} \\
+$(-5,4)$ & $0$ & $0$ & \texttt{7.86629955077558245e-14} \\
+$(1,4)$ & \texttt{-2.54659366358228955e-13} & \texttt{-2.03725998929596273e-12} & \texttt{-2.17714173739083518e-13} \\
+$(-4,5)$ & \texttt{2.07370052834657797e-13} & \texttt{1.65897108216971333e-12} & \texttt{2.07963334745836631e-13} \\
+$(-9,6)$ & \texttt{-7.01452902981365988e-14} & \texttt{-5.61231567502507754e-13} & \texttt{-7.04536108858141814e-14} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Code-to-theorem correspondence map}\label{app:code-map}
+
+\Cref{tab:app-codemap} isolates all source-file, function, theorem, and line-range correspondences for the locked 45-file verification archive (\texttt{MANIFEST.sha256} digest \texttt{32f4fe8d...}) in one place so that the analytical proofs in \Cref{sec:spaces,sec:riccati,sec:bochner,sec:contraction,sec:results} remain independent of source line numbering.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical items in the text and locked files, functions, and line ranges in \texttt{stellarator\_cap\_kit\_v1.1.tar.gz} (Track 2 paths are under \texttt{mpfr/}; Track 1 Python paths are under \texttt{exact\_rational/}; Track 3 Lean 4 paths are under \texttt{lean4/StellaratorProof/}).}
+\label{tab:app-codemap}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\toprule
+Mathematical item & Track 2 (\texttt{mpfr/}) location & Track 1 (\texttt{exact\_rational/}) \& Track 3 (\texttt{lean4/}) \\
+\midrule
+Piola identities \& surface $P = N/D$, \Cref{prop:piola}, \eqref{eq:surface-ND}--\eqref{eq:G123} & \texttt{tier3\_\allowbreak exact\_\allowbreak iv.h}: \texttt{bulk\_\allowbreak cache\_\allowbreak build} (50--151), \texttt{witness\_\allowbreak metric\_\allowbreak cache\_\allowbreak init} (165--263) & \texttt{Algebraic\allowbreak Piola\allowbreak Surface.\allowbreak lean}: \texttt{piola\_\allowbreak theta\_\allowbreak div} (105), \texttt{piola\_\allowbreak phi\_\allowbreak div} (122), \texttt{piola\_\allowbreak Ds\_\allowbreak identity} (138), \texttt{surface\_\allowbreak pressure\_\allowbreak jump\_\allowbreak ND\_\allowbreak identity} (249); \texttt{dyadic\_\allowbreak witness\_\allowbreak cache.py} (95--295) \\
+Chebyshev Gram $L^2_s$ Jacobian $S/2$ \& $\ell^1_0(L^2_s)$ norms, \Cref{sec:spaces,sec:results} & \texttt{cheb\_\allowbreak fourier\_\allowbreak iv.h}: \texttt{cheb\_\allowbreak deriv\_\allowbreak s} (183--216), \texttt{cheb\_\allowbreak l2\_\allowbreak norm\_\allowbreak upper} (218--260); \texttt{sf\_\allowbreak field\_\allowbreak iv.h}: \texttt{sf\_\allowbreak l2\_\allowbreak ell1\_0\_\allowbreak norm} (254--270), \texttt{sf\_\allowbreak exp\_\allowbreak small} (497--546) & \texttt{dyadic\_\allowbreak ode\_\allowbreak cheb.py} (361--405); \texttt{dyadic\_\allowbreak sf\_\allowbreak field.py} (148--155, 497--521); \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak piola32.py} \\
+Componentwise $\|\mathcal{D}_2 h\|_{L^2_s}$ \& tamed weights $\wtame$, \eqref{eq:tamed-ratio} & \texttt{tiers12\_\allowbreak iv.h}: \texttt{compute\_\allowbreak tame\_\allowbreak weight\_\allowbreak i} (119--132), \texttt{compute\_\allowbreak witness\_\allowbreak norms} (134--362), \texttt{compute\_\allowbreak q\_\allowbreak glob} (364--489) & \texttt{Algebraic\allowbreak Piola\allowbreak Surface.\allowbreak lean}: \texttt{wtame\_\allowbreak submult} (428), \texttt{wtame\_\allowbreak tail\_\allowbreak shift} (450); \texttt{dyadic\_\allowbreak witness\_\allowbreak cache.py} (370--630) \\
+Global coercivity \& Bessel/\allowbreak ODE DtN sweeps, \Cref{thm:coercivity}, \Cref{lem:dtn-outer,lem:dtn-solid,lem:dtn-shell,lem:tail-coercivity} & \texttt{ode\_\allowbreak bessel\_\allowbreak iv.h}: \texttt{untrusted\_\allowbreak gauss\_\allowbreak solve} (466--498), \texttt{solve\_\allowbreak 1d\_\allowbreak ode\_\allowbreak cheb\_\allowbreak certified} (500--668); \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak mpfr.c} (1--637); \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak nk\_\allowbreak mpfr.c} \texttt{[NK-1]} (279--385) & \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak full\_\allowbreak dyadic.py} \texttt{[NK-1]} (from-scratch Configs.\ (1),(4)); \texttt{Algebraic\allowbreak Piola\allowbreak Surface.\allowbreak lean}: \texttt{tail\_\allowbreak coercivity\_\allowbreak parabola\_\allowbreak equiv} (480) \\
+Whole-annulus, outer-half, opp.-face, Bochner \& core traces, \Cref{lem:whole-annulus,lem:outer-half,lem:opp-face,lem:core-traces}, \Cref{prop:bochner} & \texttt{ode\_\allowbreak bessel\_\allowbreak iv.h}: \texttt{compute\_\allowbreak bochner\_\allowbreak bounds} (318--464); \texttt{tiers12\_\allowbreak iv.h}: \texttt{c\_\allowbreak ea\_\allowbreak 12\_\allowbreak p}, \texttt{v\_\allowbreak opp} (743--772), \texttt{dec\_\allowbreak half\_\allowbreak E}, \texttt{vhs0\_\allowbreak out} (766, 994--1012); \texttt{tier3\_\allowbreak exact\_\allowbreak iv.h}: \texttt{c\_\allowbreak core\_\allowbreak up} (675--684) & \texttt{dyadic\_\allowbreak ode\_\allowbreak cheb.py} (177--272); \texttt{dyadic\_\allowbreak tiers12.py} (215--360); \texttt{dyadic\_\allowbreak tier3.py}: \texttt{c\_\allowbreak core\_\allowbreak up} (146--150); \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak stage1.py} \\
+Main/high split ($k_b \le 13/4$), Tier 1/2 contraction \& unit-$E$ scaling $C_{\mathrm{inv}}$ & \texttt{tiers12\_\allowbreak iv.h}: \texttt{is\_\allowbreak main\_\allowbreak mode} (25--32), \texttt{compute\_\allowbreak q\_\allowbreak bulk\_\allowbreak split} (491--708), \texttt{eval\_\allowbreak analytic\_\allowbreak contraction\_\allowbreak bound} (710--1475); \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak nk\_\allowbreak mpfr.c} (380, 449--485) & \texttt{dyadic\_\allowbreak tiers12.py}; \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak full\_\allowbreak dyadic.py} \\
+Full-pressure quotient rule \& four-channel \texttt{dev\_psi}, \eqref{eq:exact-DF-decomp}, \Cref{lem:dev-psi} & \texttt{tiers12\_\allowbreak iv.h}: \texttt{Delta\_\allowbreak N} \& \texttt{dev\_\allowbreak psi} (1350--1455); \texttt{tier3\_\allowbreak exact\_\allowbreak iv.h}: \texttt{C->Pdiff} \& \texttt{sf\_\allowbreak face\_\allowbreak ell1\_\allowbreak 12\_\allowbreak norm} (238--240, 842--858) & \texttt{Algebraic\allowbreak Piola\allowbreak Surface.\allowbreak lean}: \texttt{quotient\_\allowbreak rule\_\allowbreak full\_\allowbreak pressure\_\allowbreak decomp} (389), \texttt{four\_\allowbreak channel\_\allowbreak dev\_\allowbreak psi\_\allowbreak identity} (399); \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak piola32.py} (1078--1081) \\
+Seven positive multi-beat remainders, \Cref{prop:pos-rem} & \texttt{tiers12\_\allowbreak iv.h}: \texttt{DL\_\allowbreak diff} (883--929), \texttt{D\_\allowbreak th\_\allowbreak rem} (971--980), \texttt{bdry\_\allowbreak t1\_\allowbreak glob} (1092--1110), \texttt{opp\_\allowbreak t1\_\allowbreak glob} (1148--1154), \texttt{f3\_\allowbreak rem} (1195--1204) & \texttt{Algebraic\allowbreak Remainders.\allowbreak lean}: \texttt{core\_\allowbreak inv\_\allowbreak sq\_\allowbreak rem} (26), \texttt{rem1\_\allowbreak DL\_\allowbreak diff\_\allowbreak eq}/\allowbreak\texttt{nonneg}--\texttt{rem7\_\allowbreak f3\_\allowbreak rem\_\allowbreak eq}/\allowbreak\texttt{nonneg} (56--339) \\
+Tier 3 exact linearized BVP \& $L_2, L_{\Delta p}$ ball bounds & \texttt{tier3\_\allowbreak exact\_\allowbreak iv.h}: \texttt{eval\_\allowbreak tier3\_\allowbreak mode\_\allowbreak exact\_\allowbreak all\_\allowbreak orders} (280--879); \texttt{ball\_\allowbreak l2\_\allowbreak iv.h}: \texttt{eval\_\allowbreak ball\_\allowbreak side\_\allowbreak derivs} (54--549), \texttt{compute\_\allowbreak exact\_\allowbreak ball\_\allowbreak L2\_\allowbreak and\_\allowbreak dp\_\allowbreak lip} (572--709) & \texttt{dyadic\_\allowbreak tier3.py}; \texttt{dyadic\_\allowbreak ball\_\allowbreak l2.py} \\
+31 cross-track rational gates \& Lean 4 Banach assembly, \Cref{thm:straight,thm:curved} & \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak nk\_\allowbreak mpfr.c}: stage \texttt{[NK-6]} \texttt{mpfr\_\allowbreak cmp\_\allowbreak q} gates (630--705) & \texttt{cert\_\allowbreak 3d\_\allowbreak stellarator\_\allowbreak full\_\allowbreak dyadic.py} (406--475); \texttt{Real\allowbreak Field.\allowbreak lean} (16), \texttt{Banach\allowbreak Contraction.\allowbreak lean} (61), \texttt{Main\allowbreak Theorems.\allowbreak lean} (207, 239), \texttt{Exact\allowbreak Witness.\allowbreak lean} (28--143), \texttt{Algebraic\allowbreak Identities.\allowbreak lean} (1--15) \\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\end{table}
+
+\bibliographystyle{plainurl}
+\bibliography{references}
+
+\end{document}

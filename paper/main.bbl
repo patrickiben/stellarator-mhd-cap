@@ -1,0 +1,150 @@
+\begin{thebibliography}{10}
+
+\bibitem{Amos1974}
+Donald~E. Amos.
+\newblock Computation of modified {B}essel functions and their ratios.
+\newblock {\em Mathematics of Computation}, 28(125):239--251, 1974.
+\newblock \href {https://doi.org/10.1090/S0025-5718-1974-0333287-7}
+  {\path{doi:10.1090/S0025-5718-1974-0333287-7}}.
+
+\bibitem{BernsteinFriemanKruskalKulsrud1958}
+Ira~B. Bernstein, Edward~A. Frieman, Martin~D. Kruskal, and Russell~M. Kulsrud.
+\newblock An energy principle for hydromagnetic stability problems.
+\newblock {\em Proceedings of the Royal Society of London. Series A.
+  Mathematical and Physical Sciences}, 244(1236):17--40, 1958.
+\newblock \href {https://doi.org/10.1098/rspa.1958.0023}
+  {\path{doi:10.1098/rspa.1958.0023}}.
+
+\bibitem{BrunoLaurence1996}
+Oscar~P. Bruno and Peter Laurence.
+\newblock Existence of three-dimensional toroidal {MHD} equilibria with
+  nonconstant pressure.
+\newblock {\em Communications on Pure and Applied Mathematics}, 49(7):717--764,
+  1996.
+\newblock \href
+  {https://doi.org/10.1002/(SICI)1097-0312(199607)49:7<717::AID-CPA3>3.0.CO;2-C}
+  {\path{doi:10.1002/(SICI)1097-0312(199607)49:7<717::AID-CPA3>3.0.CO;2-C}}.
+
+\bibitem{ConstantinDrivasGinsberg2022}
+Peter Constantin, Theodore~D. Drivas, and Daniel Ginsberg.
+\newblock Flexibility and rigidity of free boundary {MHD} equilibria.
+\newblock {\em Nonlinearity}, 35(5):2363--2384, 2022.
+\newblock \href {https://doi.org/10.1088/1361-6544/ac5d6a}
+  {\path{doi:10.1088/1361-6544/ac5d6a}}.
+
+\bibitem{deMouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {L}ean 4 theorem prover and programming language.
+\newblock In {\em Automated Deduction -- {CADE} 28}, volume 12699 of {\em
+  Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+\newblock \href {https://doi.org/10.1007/978-3-030-79876-5_37}
+  {\path{doi:10.1007/978-3-030-79876-5_37}}.
+
+\bibitem{Dewar2008}
+Robert~L. Dewar, Matthew~J. Hole, Mathew McGann, Ruth Mills, and Stuart~R.
+  Hudson.
+\newblock Relaxed plasma equilibria and entropy-related plasma
+  self-organization principles.
+\newblock {\em Entropy}, 10(4):621--634, 2008.
+\newblock \href {https://doi.org/10.3390/e10040621}
+  {\path{doi:10.3390/e10040621}}.
+
+\bibitem{EncisoLuquePeraltaSalas2025}
+Alberto Enciso, Alejandro Luque, and Daniel Peralta-Salas.
+\newblock {MHD} equilibria with nonconstant pressure in nondegenerate toroidal
+  domains.
+\newblock {\em Journal of the European Mathematical Society}, 27(6):2251--2291,
+  2025.
+\newblock \href {https://doi.org/10.4171/jems/1410}
+  {\path{doi:10.4171/jems/1410}}.
+
+\bibitem{Fousse2007}
+Laurent Fousse, Guillaume Hanrot, Vincent Lef{\`e}vre, Patrick P{\'e}lissier,
+  and Paul Zimmermann.
+\newblock {MPFR}: A multiple-precision binary floating-point library with
+  correct rounding.
+\newblock {\em ACM Transactions on Mathematical Software}, 33(2):Art.\ 13, 15
+  pp., 2007.
+\newblock \href {https://doi.org/10.1145/1236463.1236468}
+  {\path{doi:10.1145/1236463.1236468}}.
+
+\bibitem{GilbargTrudinger2001}
+David Gilbarg and Neil~S. Trudinger.
+\newblock {\em Elliptic Partial Differential Equations of Second Order}.
+\newblock Classics in Mathematics. Springer, Berlin, 2001.
+\newblock \href {https://doi.org/10.1007/978-3-642-61798-0}
+  {\path{doi:10.1007/978-3-642-61798-0}}.
+
+\bibitem{Grad1967}
+Harold Grad.
+\newblock Toroidal containment of a plasma.
+\newblock {\em Physics of Fluids}, 10(1):137--154, 1967.
+\newblock \href {https://doi.org/10.1063/1.1761965}
+  {\path{doi:10.1063/1.1761965}}.
+
+\bibitem{Hudson2012}
+Stuart~R. Hudson, Robert~L. Dewar, Graham Dennis, Matthew~J. Hole, Mathew
+  McGann, G.~von Nessi, and Samuel Lazerson.
+\newblock Computation of multi-region relaxed magnetohydrodynamic equilibria.
+\newblock {\em Physics of Plasmas}, 19(11):112502, 2012.
+\newblock \href {https://doi.org/10.1063/1.4765691}
+  {\path{doi:10.1063/1.4765691}}.
+
+\bibitem{Iben2026}
+Patrick Iben.
+\newblock Tier 1 public verification kit (v2) for ``{A} computer-assisted
+  existence proof for a metric of full {$G_2$} holonomy on a closed {J}oyce
+  manifold at {$a = 1/250$}''.
+\newblock Zenodo, 2026.
+\newblock \href {https://doi.org/10.5281/zenodo.24940466}
+  {\path{doi:10.5281/zenodo.24940466}}.
+
+\bibitem{KruskalSchwarzschild1954}
+Martin Kruskal and Martin Schwarzschild.
+\newblock Some instabilities of a completely ionized plasma.
+\newblock {\em Proceedings of the Royal Society of London. Series A.
+  Mathematical and Physical Sciences}, 223(1154):348--360, 1954.
+\newblock \href {https://doi.org/10.1098/rspa.1954.0120}
+  {\path{doi:10.1098/rspa.1954.0120}}.
+
+\bibitem{Lieberman2013}
+Gary~M. Lieberman.
+\newblock {\em Oblique Derivative Problems for Elliptic Equations}.
+\newblock World Scientific, Hackensack, NJ, 2013.
+\newblock \href {https://doi.org/10.1142/8679} {\path{doi:10.1142/8679}}.
+
+\bibitem{Lortz1970}
+Dietrich Lortz.
+\newblock {\"U}ber die {E}xistenz toroidaler magnetohydrostatischer
+  {G}leichgewichte ohne {R}otationstransformation.
+\newblock {\em Zeitschrift f{\"u}r angewandte Mathematik und Physik (ZAMP)},
+  21(2):196--211, 1970.
+\newblock \href {https://doi.org/10.1007/BF01590644}
+  {\path{doi:10.1007/BF01590644}}.
+
+\bibitem{NakaoPlumWatanabe2019}
+Mitsuhiro~T. Nakao, Michael Plum, and Yoshitaka Watanabe.
+\newblock {\em Numerical Verification Methods and Computer-Assisted Proofs for
+  Partial Differential Equations}, volume~53 of {\em Springer Series in
+  Computational Mathematics}.
+\newblock Springer, Singapore, 2019.
+\newblock \href {https://doi.org/10.1007/978-981-13-7669-6}
+  {\path{doi:10.1007/978-981-13-7669-6}}.
+
+\bibitem{Qu2021}
+Z.~S. Qu, S.~R. Hudson, R.~L. Dewar, J.~Loizu, and M.~J. Hole.
+\newblock On the non-existence of stepped-pressure equilibria far from
+  symmetry.
+\newblock {\em Plasma Physics and Controlled Fusion}, 63(12):125007, 2021.
+\newblock \href {https://doi.org/10.1088/1361-6587/ac2afc}
+  {\path{doi:10.1088/1361-6587/ac2afc}}.
+
+\bibitem{vandenBergLessard2015}
+Jan~Bouwe van~den Berg and Jean-Philippe Lessard.
+\newblock Rigorous numerics in dynamics.
+\newblock {\em Notices of the American Mathematical Society}, 62(9):1057--1061,
+  2015.
+\newblock \href {https://doi.org/10.1090/noti1276}
+  {\path{doi:10.1090/noti1276}}.
+
+\end{thebibliography}

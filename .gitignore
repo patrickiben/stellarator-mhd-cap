@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+public_kit/lean4/.lake/
+public_kit/mpfr/cert_3d_stellarator_mpfr
+public_kit/mpfr/cert_3d_stellarator_nk_mpfr
+public_kit/mpfr/test_cheb_iv
+public_kit/mpfr/test_sf_iv

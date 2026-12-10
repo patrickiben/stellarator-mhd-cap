@@ -1,0 +1,37 @@
+import StellaratorProof.ExactRat
+import StellaratorProof.RealField
+import StellaratorProof.AlgebraicIdentities
+import StellaratorProof.BanachContraction
+import StellaratorProof.MainTheorems
+import StellaratorProof.ExactWitness
+
+#print axioms StellaratorProof.Main.exists_unique_3d_stellarator_equilibrium
+#print axioms StellaratorProof.Main.exists_unique_curved_toroidal_stellarator
+#print axioms StellaratorProof.Witnesses.theorem1a_straight_eps1e4
+#print axioms StellaratorProof.Witnesses.theorem1b_straight_eps2e4
+#print axioms StellaratorProof.Witnesses.theorem2_curved_toroidal_shell
+#print axioms StellaratorProof.Algebra.piola_theta_div
+#print axioms StellaratorProof.Algebra.piola_phi_div
+#print axioms StellaratorProof.Algebra.piola_Ds_identity
+#print axioms StellaratorProof.Algebra.piola_zero_curv_L0_cancellation
+#print axioms StellaratorProof.Algebra.surface_pressure_jump_ND_identity
+#print axioms StellaratorProof.Algebra.quotient_rule_full_pressure_decomp
+#print axioms StellaratorProof.Algebra.four_channel_dev_psi_identity
+#print axioms StellaratorProof.Algebra.core_inv_sq_rem
+#print axioms StellaratorProof.Algebra.rem1_DL_diff_eq
+#print axioms StellaratorProof.Algebra.rem1_DL_diff_nonneg
+#print axioms StellaratorProof.Algebra.rem2_D_th_rem_eq
+#print axioms StellaratorProof.Algebra.rem2_D_th_rem_nonneg
+#print axioms StellaratorProof.Algebra.rem3_bdry_us0_eq
+#print axioms StellaratorProof.Algebra.rem3_bdry_us0_nonneg
+#print axioms StellaratorProof.Algebra.rem4_bdry_ut0_eq
+#print axioms StellaratorProof.Algebra.rem4_bdry_ut0_nonneg
+#print axioms StellaratorProof.Algebra.rem5_bdry_up0_eq
+#print axioms StellaratorProof.Algebra.rem5_bdry_up0_nonneg
+#print axioms StellaratorProof.Algebra.rem6_opp_us_eq
+#print axioms StellaratorProof.Algebra.rem6_opp_us_nonneg
+#print axioms StellaratorProof.Algebra.rem7_f3_rem_eq
+#print axioms StellaratorProof.Algebra.rem7_f3_rem_nonneg
+#print axioms StellaratorProof.Algebra.wtame_submult
+#print axioms StellaratorProof.Algebra.wtame_tail_shift
+#print axioms StellaratorProof.Algebra.tail_coercivity_parabola_equiv
