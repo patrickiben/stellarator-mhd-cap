@@ -5,7 +5,7 @@ Standalone research repository for:
 > **Patrick Iben**, *Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria* (December 2026).
 > **Repository:** `https://github.com/patrickiben/stellarator-mhd-cap` (release `v1.1.0`) | **Zenodo Archive DOI:** [`10.5281/zenodo.24992541`](https://doi.org/10.5281/zenodo.24992541) (Concept DOI: `10.5281/zenodo.24992540`)
 
-This repository contains the [33-page author preprint](paper/main.pdf) (`paper/main.pdf`, LaTeX source, and bibliography) together with the byte-identical, SHA-256-locked 45-file three-track computer-assisted proof (CAP) kit (`public_kit/`, archived on Zenodo as `stellarator_cap_kit_v1.1.tar.gz`).
+This repository contains the [33-page JCD submission PDF](paper/main.pdf), its LaTeX source and bibliography, together with the byte-identical, SHA-256-locked 45-file three-track computer-assisted proof (CAP) kit (`public_kit/`, archived on Zenodo as `stellarator_cap_kit_v1.1.tar.gz`).
 
 **Manuscript status.** Submitted to the *Journal of Computational Dynamics* on December 10, 2026. The submission is under review.
 
@@ -34,7 +34,7 @@ stellarator-mhd-cap/
 |-- paper/
 |   |-- main.pdf                            # Submitted manuscript PDF (33 pp., 0 LaTeX warnings/boxes)
 |   |-- main.tex                            # LaTeX source (12pt amsart + amsaddr)
-|   |-- references.bib                      # Primary-source verified bibliography (18 entries with DOIs)
+|   |-- references.bib                      # Bibliography for the JCD submission
 |   `-- main.bbl                            # Precompiled plainurl bibliography for standalone pdflatex
 `-- public_kit/                             # Exact 45-file SHA-256-locked 3-track kit (Zenodo 10.5281/zenodo.24992541)
     |-- MANIFEST.sha256                     # SHA-256 lock over all 45 kit files
@@ -66,19 +66,19 @@ bash ./replay_all.sh               # Respects CC=clang or CC=gcc; cleans temp bi
 
 ```bash
 cd paper
-pdflatex -interaction=nonstopmode main.tex
-bibtex main
-pdflatex -interaction=nonstopmode main.tex
-pdflatex -interaction=nonstopmode main.tex
+latexmk -pdf -interaction=nonstopmode main.tex
 ```
 
-## Locked Artifact SHA-256 Digests (v1.1.0)
+## Artifact SHA-256 Digests
+
+The manuscript hashes are for the JCD submission on `main`. The [v1.1.0 release](https://github.com/patrickiben/stellarator-mhd-cap/releases/tag/v1.1.0) retains the original manuscript and verification archives.
 
 | Artifact | SHA-256 |
 | :--- | :--- |
-| `paper/main.pdf` | `72d2a4833fd5950a8739626cd9d7d3cc6442a2e8f5dcb4b5cbdadef51d28d40c` |
-| `paper/main.tex` | `7a4c420b433755a797c42a76d8e1dab0745fffb620fc7cf617bf55031a6e360f` |
-| `paper/references.bib` | `52dfd9a6ee84915403a5f5c10aaabb7237467cabad24d25b7290398461d58b4c` |
+| `paper/main.pdf` | `1ad758859706e4eba1c34e6217241dd60f5196ab94e191e9049afb06d7027f55` |
+| `paper/main.tex` | `55d3e988be54844b35e31baa4e8b59ebfdd910a6d2046b8b74dc4d39e78ffb7f` |
+| `paper/references.bib` | `2833625e8f8335d6b2d0f6187059eeacb1449d2462039560db2507b224e21273` |
+| `paper/main.bbl` | `9a02ccfaacdb4d40abeb5e56f0809b7212a4d09c9794fc6ba62db0f6b7388c62` |
 | `public_kit/MANIFEST.sha256` | `32f4fe8d900753be665a3239bac07e96536fef2b5c66a489e1b3c83eb50334c6` |
 | `public_kit/REPLAY_CERTIFICATE.log` | `329cec87b856e662089e41c4f70114d27b277fb96ad015a62185cf3bf4954d01` |
 | `stellarator_cap_kit_v1.1.tar.gz` (Zenodo `10.5281/zenodo.24992541`) | `ee532f091f8c3af7bb8fa8c597ba7a66257e90c88cc6f8a9a4854de50409eef1` |

@@ -7,6 +7,15 @@ Donald~E. Amos.
 \newblock \href {https://doi.org/10.1090/S0025-5718-1974-0333287-7}
   {\path{doi:10.1090/S0025-5718-1974-0333287-7}}.
 
+\bibitem{BalazsEtAl2018}
+Istv{\'a}n Bal{\'a}zs, Jan~Bouwe van~den Berg, Julien Courtois, J{\'a}nos
+  Dud{\'a}s, Jean-Philippe Lessard, Anett V{\"o}r{\"o}s-Kiss, JF~Williams, and
+  Xi~Yuan Yin.
+\newblock Computer-assisted proofs for radially symmetric solutions of {PDEs}.
+\newblock {\em Journal of Computational Dynamics}, 5(1--2):61--80, 2018.
+\newblock \href {https://doi.org/10.3934/jcd.2018003}
+  {\path{doi:10.3934/jcd.2018003}}.
+
 \bibitem{BernsteinFriemanKruskalKulsrud1958}
 Ira~B. Bernstein, Edward~A. Frieman, Martin~D. Kruskal, and Russell~M. Kulsrud.
 \newblock An energy principle for hydromagnetic stability problems.
@@ -99,6 +108,14 @@ Patrick Iben.
 \newblock \href {https://doi.org/10.5281/zenodo.24940466}
   {\path{doi:10.5281/zenodo.24940466}}.
 
+\bibitem{IssanEtAl2026}
+Opal Issan, Lucas Jos{\'e}, Matt Landreman, Jonathan Citrin, and Brendan
+  Tracey.
+\newblock Non-axisymmetric {MHD} equilibria with an arbitrary number of field
+  periods, 2026.
+\newblock Preprint, arXiv:2611.07672v2.
+\newblock URL: \url{https://arxiv.org/abs/2611.07672v2}.
+
 \bibitem{KruskalSchwarzschild1954}
 Martin Kruskal and Martin Schwarzschild.
 \newblock Some instabilities of a completely ionized plasma.
@@ -146,5 +163,13 @@ Jan~Bouwe van~den Berg and Jean-Philippe Lessard.
   2015.
 \newblock \href {https://doi.org/10.1090/noti1276}
   {\path{doi:10.1090/noti1276}}.
+
+\bibitem{vandenBergSheombarsing2021}
+Jan~Bouwe van~den Berg and Ray Sheombarsing.
+\newblock Rigorous numerics for {ODEs} using {Chebyshev} series and domain
+  decomposition.
+\newblock {\em Journal of Computational Dynamics}, 8(3):353--401, 2021.
+\newblock \href {https://doi.org/10.3934/jcd.2021015}
+  {\path{doi:10.3934/jcd.2021015}}.
 
 \end{thebibliography}
