@@ -5,7 +5,9 @@ Standalone research repository for:
 > **Patrick Iben**, *Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria* (December 2026).
 > **Repository:** `https://github.com/patrickiben/stellarator-mhd-cap` (release `v1.1.0`) | **Zenodo Archive DOI:** [`10.5281/zenodo.24992541`](https://doi.org/10.5281/zenodo.24992541) (Concept DOI: `10.5281/zenodo.24992540`)
 
-This repository contains the complete 33-page manuscript (`paper/main.pdf`, LaTeX source, and bibliography) together with the byte-identical, SHA-256-locked 45-file three-track computer-assisted proof (CAP) kit (`public_kit/`, archived on Zenodo as `stellarator_cap_kit_v1.1.tar.gz`).
+This repository contains the [33-page author preprint](paper/main.pdf) (`paper/main.pdf`, LaTeX source, and bibliography) together with the byte-identical, SHA-256-locked 45-file three-track computer-assisted proof (CAP) kit (`public_kit/`, archived on Zenodo as `stellarator_cap_kit_v1.1.tar.gz`).
+
+**Manuscript status.** Submitted to the *Journal of Computational Dynamics* on December 10, 2026. The submission is under review.
 
 ## What Is Proved (and Scope Boundaries)
 
