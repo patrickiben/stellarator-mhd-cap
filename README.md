@@ -7,7 +7,7 @@ Standalone research repository for:
 
 This repository contains the [33-page JCD submission PDF](paper/main.pdf), its LaTeX source and bibliography, together with the byte-identical, SHA-256-locked 45-file three-track computer-assisted proof (CAP) kit (`public_kit/`, archived on Zenodo as `stellarator_cap_kit_v1.1.tar.gz`).
 
-**Manuscript status.** Submitted to the *Journal of Computational Dynamics* on December 10, 2026. The submission is under review.
+**Manuscript status.** Submitted to the *Journal of Computational Dynamics* on December 10, 2026. The journal declined it on December 13, 2026.
 
 ## What Is Proved (and Scope Boundaries)
 
