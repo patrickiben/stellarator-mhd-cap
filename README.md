@@ -2,7 +2,7 @@
 
 **Three explicit 3D equilibria with rigorous error bounds** · Patrick Iben · December 2026
 
-[**Explore the surfaces**](https://patrickiben.github.io/stellarator-mhd-cap/) · [YouTube tutorial · 4:31](https://youtu.be/GJ5-mfIPD3U) · [Interactive transcript](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html) · [Read the 57-page paper](paper/main.pdf) · [Run the proof](REPRODUCE.md) · [Try an independent test](VALIDATE.md) · [Download the archived kit](https://zenodo.org/records/24992541)
+[**Explore the surfaces**](https://patrickiben.github.io/stellarator-mhd-cap/) · [YouTube tutorial · 4:31](https://youtu.be/GJ5-mfIPD3U) · [Interactive transcript](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html) · [Read the 57-page paper](paper/main.pdf) · [Run the proof](REPRODUCE.md) · [Try an independent test](VALIDATE.md) · [Offline package](https://github.com/patrickiben/stellarator-mhd-cap/releases/download/open-v1.0.0/stellarator-open.zip) · [Archived verification kit](https://zenodo.org/records/24992541)
 
 [![Illustration of a magnified Fourier trial profile with a gold cross-section. Open the interactive explorer.](media/preview.png)](https://patrickiben.github.io/stellarator-mhd-cap/)
 
@@ -36,6 +36,13 @@ python3 -IBS symmetry/two_points.py paper/main.tex
 ```
 
 [Expected results](symmetry/distances.txt) · [Second calculation](symmetry/second-check.txt) · [Machine-readable coefficients and bounds](symmetry/profiles.json)
+
+## Download and reuse
+
+- [Complete offline research package](https://github.com/patrickiben/stellarator-mhd-cap/releases/download/open-v1.0.0/stellarator-open.zip) · Extract the folder and open `START_HERE.html`. It includes the preprint, source, verification kit, video and transcript.
+- [Fourier data only](https://github.com/patrickiben/stellarator-mhd-cap/releases/download/open-v1.0.0/profiles.json) · Each row contains integer m, integer n and the full real cosine amplitude as a decimal string. The [explorer](https://patrickiben.github.io/stellarator-mhd-cap/#explore) also exports CSV by case.
+- [Editable tutorial and narration files](https://github.com/patrickiben/stellarator-mhd-cap/releases/download/open-v1.0.0/tutorial-source.zip) · Includes synthetic voice takes, scene instructions and the optional exact replay supplement.
+- [SHA-256 checksums](https://github.com/patrickiben/stellarator-mhd-cap/releases/download/open-v1.0.0/SHA256SUMS) · [Release notes and versioned downloads](https://github.com/patrickiben/stellarator-mhd-cap/releases/tag/open-v1.0.0)
 
 ## Check the underlying proof
 
