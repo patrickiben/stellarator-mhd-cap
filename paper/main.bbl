@@ -16,6 +16,23 @@ Istv{\'a}n Bal{\'a}zs, Jan~Bouwe van~den Berg, Julien Courtois, J{\'a}nos
 \newblock \href {https://doi.org/10.3934/jcd.2018003}
   {\path{doi:10.3934/jcd.2018003}}.
 
+\bibitem{BalkovicEtAl2026}
+E.~Balkovic, J.~Loizu, E.~Lanti, C.~Smiet, C.~Lazzati, R.~Ramasamy, A.~Goodman,
+  J.~Geiger, and J.~P. Graves.
+\newblock {SPECTRE}: a robust solver for {3D} equilibria with arbitrary
+  topology.
+\newblock {\em Plasma Physics and Controlled Fusion}, 68(11):115021, 2026.
+\newblock \href {https://doi.org/10.1088/1361-6587/aebef8}
+  {\path{doi:10.1088/1361-6587/aebef8}}.
+
+\bibitem{BerestyckiBrezis1980}
+H.~Berestycki and H.~Brezis.
+\newblock On a free boundary problem arising in plasma physics.
+\newblock {\em Nonlinear Analysis: Theory, Methods \& Applications},
+  4(3):415--436, 1980.
+\newblock \href {https://doi.org/10.1016/0362-546x(80)90083-8}
+  {\path{doi:10.1016/0362-546x(80)90083-8}}.
+
 \bibitem{BernsteinFriemanKruskalKulsrud1958}
 Ira~B. Bernstein, Edward~A. Frieman, Martin~D. Kruskal, and Russell~M. Kulsrud.
 \newblock An energy principle for hydromagnetic stability problems.
@@ -23,6 +40,13 @@ Ira~B. Bernstein, Edward~A. Frieman, Martin~D. Kruskal, and Russell~M. Kulsrud.
   Mathematical and Physical Sciences}, 244(1236):17--40, 1958.
 \newblock \href {https://doi.org/10.1098/rspa.1958.0023}
   {\path{doi:10.1098/rspa.1958.0023}}.
+
+\bibitem{BochnerPhillips1942}
+S.~Bochner and R.~S. Phillips.
+\newblock Absolutely convergent {F}ourier expansions for non-commutative normed
+  rings.
+\newblock {\em Annals of Mathematics}, 43(3):409--418, 1942.
+\newblock \href {https://doi.org/10.2307/1968800} {\path{doi:10.2307/1968800}}.
 
 \bibitem{BrunoLaurence1996}
 Oscar~P. Bruno and Peter Laurence.
@@ -34,12 +58,39 @@ Oscar~P. Bruno and Peter Laurence.
   {https://doi.org/10.1002/(SICI)1097-0312(199607)49:7<717::AID-CPA3>3.0.CO;2-C}
   {\path{doi:10.1002/(SICI)1097-0312(199607)49:7<717::AID-CPA3>3.0.CO;2-C}}.
 
+\bibitem{CadiotHaziot2026}
+Matthieu Cadiot and Susanna Haziot.
+\newblock Global bifurcation and the constructive existence of overhanging
+  periodic steady water waves, 2026.
+\newblock Preprint, arXiv:2607.13567v1.
+\newblock URL: \url{https://arxiv.org/abs/2607.13567v1}.
+
+\bibitem{CastroLopezGomezSerrano2024}
+Gerard Castro-L{\'o}pez and Javier G{\'o}mez-Serrano.
+\newblock Existence of analytic non-convex {V}-states, 2024.
+\newblock Preprint, arXiv:2411.12958v1.
+\newblock URL: \url{https://arxiv.org/abs/2411.12958v1}.
+
 \bibitem{ConstantinDrivasGinsberg2022}
 Peter Constantin, Theodore~D. Drivas, and Daniel Ginsberg.
 \newblock Flexibility and rigidity of free boundary {MHD} equilibria.
 \newblock {\em Nonlinearity}, 35(5):2363--2384, 2022.
 \newblock \href {https://doi.org/10.1088/1361-6544/ac5d6a}
   {\path{doi:10.1088/1361-6544/ac5d6a}}.
+
+\bibitem{deLacyNoakesPfefferle2026}
+K.~de~Lacy, L.~Noakes, and D.~Pfefferl{\'e}.
+\newblock A shape-variational characterisation of multi-region relaxed
+  magnetohydrodynamic equilibria, 2026.
+\newblock Preprint, arXiv:2606.03098v2.
+\newblock URL: \url{https://arxiv.org/abs/2606.03098v2}.
+
+\bibitem{deLacySato2026}
+Kooper de~Lacy and Naoki Sato.
+\newblock An analytic toroidal {MHD} equilibrium with trivial {E}uclidean
+  symmetry group, 2026.
+\newblock Preprint, arXiv:2611.16688v1.
+\newblock URL: \url{https://arxiv.org/abs/2611.16688v1}.
 
 \bibitem{deMouraUllrich2021}
 Leonardo de~Moura and Sebastian Ullrich.
@@ -48,6 +99,13 @@ Leonardo de~Moura and Sebastian Ullrich.
   Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
 \newblock \href {https://doi.org/10.1007/978-3-030-79876-5_37}
   {\path{doi:10.1007/978-3-030-79876-5_37}}.
+
+\bibitem{DewarHudson1998}
+R.~L. Dewar and S.~R. Hudson.
+\newblock Stellarator symmetry.
+\newblock {\em Physica D: Nonlinear Phenomena}, 112(1--2):275--280, 1998.
+\newblock \href {https://doi.org/10.1016/S0167-2789(97)00216-9}
+  {\path{doi:10.1016/S0167-2789(97)00216-9}}.
 
 \bibitem{Dewar2008}
 Robert~L. Dewar, Matthew~J. Hole, Mathew McGann, Ruth Mills, and Stuart~R.
@@ -67,6 +125,12 @@ Alberto Enciso, Alejandro Luque, and Daniel Peralta-Salas.
 \newblock \href {https://doi.org/10.4171/jems/1410}
   {\path{doi:10.4171/jems/1410}}.
 
+\bibitem{EncisoPenafielTomasPeraltaSalas2026}
+Alberto Enciso, Javier Pe{\~n}afiel-Tom{\'a}s, and Daniel Peralta-Salas.
+\newblock Counterexamples to {G}rad's conjecture of any knot type, 2026.
+\newblock Preprint, arXiv:2611.21574v1.
+\newblock URL: \url{https://arxiv.org/abs/2611.21574v1}.
+
 \bibitem{Fousse2007}
 Laurent Fousse, Guillaume Hanrot, Vincent Lef{\`e}vre, Patrick P{\'e}lissier,
   and Paul Zimmermann.
@@ -77,6 +141,21 @@ Laurent Fousse, Guillaume Hanrot, Vincent Lef{\`e}vre, Patrick P{\'e}lissier,
 \newblock \href {https://doi.org/10.1145/1236463.1236468}
   {\path{doi:10.1145/1236463.1236468}}.
 
+\bibitem{Freidberg2014}
+Jeffrey~P. Freidberg.
+\newblock {\em Ideal {MHD}}.
+\newblock Cambridge University Press, Cambridge, 2014.
+\newblock \href {https://doi.org/10.1017/CBO9780511795046}
+  {\path{doi:10.1017/CBO9780511795046}}.
+
+\bibitem{GeorgeEtAl2026}
+Robert~Joseph George, Changhe Yang, Peicong Song, Thomas~Y. Hou, and Anima
+  Anandkumar.
+\newblock Formalizing {L}eray--{H}opf nonuniqueness for the unforced
+  {N}avier--{S}tokes equations, 2026.
+\newblock Preprint, arXiv:2612.04720v1.
+\newblock URL: \url{https://arxiv.org/abs/2612.04720v1}.
+
 \bibitem{GilbargTrudinger2001}
 David Gilbarg and Neil~S. Trudinger.
 \newblock {\em Elliptic Partial Differential Equations of Second Order}.
@@ -84,12 +163,49 @@ David Gilbarg and Neil~S. Trudinger.
 \newblock \href {https://doi.org/10.1007/978-3-642-61798-0}
   {\path{doi:10.1007/978-3-642-61798-0}}.
 
+\bibitem{GomezSerrano2019}
+Javier G{\'o}mez-Serrano.
+\newblock Computer-assisted proofs in {PDE}: a survey.
+\newblock {\em SeMA Journal}, 76(3):459--484, 2019.
+\newblock \href {https://doi.org/10.1007/s40324-019-00186-x}
+  {\path{doi:10.1007/s40324-019-00186-x}}.
+
+\bibitem{GomezSerranoLiehrTaylor2026}
+Javier G{\'o}mez-Serrano, Lukas Liehr, and Mitchell~A. Taylor.
+\newblock Counterexamples to {G}rad's conjecture, 2026.
+\newblock Preprint, arXiv:2609.24739v1.
+\newblock URL: \url{https://arxiv.org/abs/2609.24739v1}.
+
 \bibitem{Grad1967}
 Harold Grad.
 \newblock Toroidal containment of a plasma.
 \newblock {\em Physics of Fluids}, 10(1):137--154, 1967.
 \newblock \href {https://doi.org/10.1063/1.1761965}
   {\path{doi:10.1063/1.1761965}}.
+
+\bibitem{Grochenig2010}
+Karlheinz Gr{\"o}chenig.
+\newblock Wiener's lemma: Theme and variations. {A}n introduction to spectral
+  invariance and its applications.
+\newblock In {\em Four Short Courses on Harmonic Analysis}, Applied and
+  Numerical Harmonic Analysis, pages 175--234. Birkh{\"a}user, Boston, 2010.
+\newblock \href {https://doi.org/10.1007/978-0-8176-4891-6_5}
+  {\path{doi:10.1007/978-0-8176-4891-6_5}}.
+
+\bibitem{Hao2026}
+Chengchun Hao.
+\newblock Free boundary {MHD} equilibria with surface tension, 2026.
+\newblock Preprint, arXiv:2611.33901v1.
+\newblock URL: \url{https://arxiv.org/abs/2611.33901v1}.
+
+\bibitem{Hudson2020}
+S.~R. Hudson, J.~Loizu, C.~Zhu, Z.~S. Qu, C.~N{\"u}hrenberg, S.~Lazerson, C.~B.
+  Smiet, and M.~J. Hole.
+\newblock Free-boundary {MRxMHD} equilibrium calculations using the
+  stepped-pressure equilibrium code.
+\newblock {\em Plasma Physics and Controlled Fusion}, 62(8):084002, 2020.
+\newblock \href {https://doi.org/10.1088/1361-6587/ab9a61}
+  {\path{doi:10.1088/1361-6587/ab9a61}}.
 
 \bibitem{Hudson2012}
 Stuart~R. Hudson, Robert~L. Dewar, Graham Dennis, Matthew~J. Hole, Mathew
@@ -101,12 +217,30 @@ Stuart~R. Hudson, Robert~L. Dewar, Graham Dennis, Matthew~J. Hole, Mathew
 
 \bibitem{Iben2026}
 Patrick Iben.
-\newblock Tier 1 public verification kit (v2) for ``{A} computer-assisted
-  existence proof for a metric of full {$G_2$} holonomy on a closed {J}oyce
-  manifold at {$a = 1/250$}''.
+\newblock Clean-room verification kit for ``{A} self-contained
+  computer-assisted existence proof for a metric of full {$G_2$} holonomy on a
+  closed {J}oyce manifold at {$a = 1/300$}''.
 \newblock Zenodo, 2026.
-\newblock \href {https://doi.org/10.5281/zenodo.24940466}
-  {\path{doi:10.5281/zenodo.24940466}}.
+\newblock Version 1.0.0.
+\newblock \href {https://doi.org/10.5281/zenodo.25029991}
+  {\path{doi:10.5281/zenodo.25029991}}.
+
+\bibitem{IbenStellaratorKit2026}
+Patrick Iben.
+\newblock Reproducibility and three-track verification kit (v1.1) for
+  ``{C}omputer-assisted existence and local uniqueness of explicit
+  three-dimensional sharp-boundary {MHD} equilibria''.
+\newblock Zenodo, 2026.
+\newblock Version v1.1.
+\newblock \href {https://doi.org/10.5281/zenodo.24992541}
+  {\path{doi:10.5281/zenodo.24992541}}.
+
+\bibitem{IssanCitrinLandremanTracey2026}
+Opal Issan, Jonathan Citrin, Matt Landreman, and Brendan Tracey.
+\newblock Analytic non-axisymmetric {3D} {MHD} equilibria without stellarator
+  symmetry, 2026.
+\newblock Preprint, arXiv:2610.07304v3.
+\newblock URL: \url{https://arxiv.org/abs/2610.07304v3}.
 
 \bibitem{IssanEtAl2026}
 Opal Issan, Lucas Jos{\'e}, Matt Landreman, Jonathan Citrin, and Brendan
@@ -116,6 +250,15 @@ Opal Issan, Lucas Jos{\'e}, Matt Landreman, Jonathan Citrin, and Brendan
 \newblock Preprint, arXiv:2611.07672v2.
 \newblock URL: \url{https://arxiv.org/abs/2611.07672v2}.
 
+\bibitem{KruskalTuck1958}
+M.~Kruskal and J.~L. Tuck.
+\newblock The instability of a pinched fluid with a longitudinal magnetic
+  field.
+\newblock {\em Proceedings of the Royal Society of London. Series A.
+  Mathematical and Physical Sciences}, 245(1241):222--237, 1958.
+\newblock \href {https://doi.org/10.1098/rspa.1958.0079}
+  {\path{doi:10.1098/rspa.1958.0079}}.
+
 \bibitem{KruskalSchwarzschild1954}
 Martin Kruskal and Martin Schwarzschild.
 \newblock Some instabilities of a completely ionized plasma.
@@ -124,11 +267,41 @@ Martin Kruskal and Martin Schwarzschild.
 \newblock \href {https://doi.org/10.1098/rspa.1954.0120}
   {\path{doi:10.1098/rspa.1954.0120}}.
 
+\bibitem{Landreman2026}
+Matt Landreman.
+\newblock Analytic toroidal {3D} {MHD} equilibria and steady {E}uler flows with
+  invariant surfaces, 2026.
+\newblock Preprint, arXiv:2609.26742v2.
+\newblock URL: \url{https://arxiv.org/abs/2609.26742v2}.
+
 \bibitem{Lieberman2013}
 Gary~M. Lieberman.
 \newblock {\em Oblique Derivative Problems for Elliptic Equations}.
 \newblock World Scientific, Hackensack, NJ, 2013.
 \newblock \href {https://doi.org/10.1142/8679} {\path{doi:10.1142/8679}}.
+
+\bibitem{Loizu2015}
+J.~Loizu, S.~R. Hudson, A.~Bhattacharjee, S.~Lazerson, and P.~Helander.
+\newblock Existence of three-dimensional ideal-magnetohydrodynamic equilibria
+  with current sheets.
+\newblock {\em Physics of Plasmas}, 22(9):090704, 2015.
+\newblock \href {https://doi.org/10.1063/1.4931094}
+  {\path{doi:10.1063/1.4931094}}.
+
+\bibitem{Loizu2022Erratum}
+J.~Loizu, S.~R. Hudson, A.~Bhattacharjee, S.~Lazerson, and P.~Helander.
+\newblock Erratum: ``{E}xistence of three-dimensional ideal-magnetohydrodynamic
+  equilibria with current sheets'' [{P}hys. {P}lasmas 22, 090704 (2015)].
+\newblock {\em Physics of Plasmas}, 29(5):059901, 2022.
+\newblock \href {https://doi.org/10.1063/5.0095548}
+  {\path{doi:10.1063/5.0095548}}.
+
+\bibitem{Lopez2026}
+Omar~E. L{\'o}pez.
+\newblock Exact nonsymmetric vacuum magnetic field with nested toroidal flux
+  surfaces and nonzero rotational transform, 2026.
+\newblock Preprint, arXiv:2610.29921v1.
+\newblock URL: \url{https://arxiv.org/abs/2610.29921v1}.
 
 \bibitem{Lortz1970}
 Dietrich Lortz.
@@ -138,6 +311,13 @@ Dietrich Lortz.
   21(2):196--211, 1970.
 \newblock \href {https://doi.org/10.1007/BF01590644}
   {\path{doi:10.1007/BF01590644}}.
+
+\bibitem{MacKay2025}
+Robert~S. MacKay.
+\newblock Invariant tori for the pressure-jump {H}amiltonian.
+\newblock {\em Physics of Plasmas}, 32(5):052507, 2025.
+\newblock \href {https://doi.org/10.1063/5.0258987}
+  {\path{doi:10.1063/5.0258987}}.
 
 \bibitem{NakaoPlumWatanabe2019}
 Mitsuhiro~T. Nakao, Michael Plum, and Yoshitaka Watanabe.
@@ -156,6 +336,58 @@ Z.~S. Qu, S.~R. Hudson, R.~L. Dewar, J.~Loizu, and M.~J. Hole.
 \newblock \href {https://doi.org/10.1088/1361-6587/ac2afc}
   {\path{doi:10.1088/1361-6587/ac2afc}}.
 
+\bibitem{SecchiTrakhinin2014}
+Paolo Secchi and Yuri Trakhinin.
+\newblock Well-posedness of the plasma--vacuum interface problem.
+\newblock {\em Nonlinearity}, 27(1):105--169, 2014.
+\newblock \href {https://doi.org/10.1088/0951-7715/27/1/105}
+  {\path{doi:10.1088/0951-7715/27/1/105}}.
+
+\bibitem{SenguptaEtAl2026}
+W.~Sengupta, A.~Bhattacharjee, T.~J. Klotz, and A.~O. Brown.
+\newblock Exact force-free three-dimensional toroidal equilibria and the
+  sawtooth $q(0)$ problem, 2026.
+\newblock Preprint, arXiv:2611.31603v1.
+\newblock URL: \url{https://arxiv.org/abs/2611.31603v1}.
+
+\bibitem{Shafranov1956}
+V.~D. Shafranov.
+\newblock The stability of a cylindrical gaseous conductor in a magnetic field.
+\newblock {\em The Soviet Journal of Atomic Energy}, 1(5):709--713, 1956.
+\newblock \href {https://doi.org/10.1007/bf01480907}
+  {\path{doi:10.1007/bf01480907}}.
+
+\bibitem{ShavitWangBuckmaster2026}
+Michal Shavit, Yongji Wang, and Tristan Buckmaster.
+\newblock Rigorously certified neural-network computation of nonlinear water
+  waves at near-machine precision, 2026.
+\newblock Preprint, arXiv:2611.07395v1.
+\newblock URL: \url{https://arxiv.org/abs/2611.07395v1}.
+
+\bibitem{SinghKolemen2026}
+Jaydeep Singh and Egemen Kolemen.
+\newblock Sheet currents at the last closed flux surface in numerical
+  free-boundary equilibria.
+\newblock {\em Journal of Plasma Physics}, 92(6):E166, 2026.
+\newblock \href {https://doi.org/10.1017/s0022377826102633}
+  {\path{doi:10.1017/s0022377826102633}}.
+
+\bibitem{SorokinaIlgisonis2024}
+E.~A. Sorokina and V.~I. Ilgisonis.
+\newblock Existence of true plasma equilibria in asymmetric magnetic fields.
+\newblock {\em Physical Review E}, 110(6):065209, 2024.
+\newblock \href {https://doi.org/10.1103/physreve.110.065209}
+  {\path{doi:10.1103/physreve.110.065209}}.
+
+\bibitem{Temam1975}
+R.~Temam.
+\newblock A non-linear eigenvalue problem: the shape at equilibrium of a
+  confined plasma.
+\newblock {\em Archive for Rational Mechanics and Analysis}, 60(1):51--73,
+  1975.
+\newblock \href {https://doi.org/10.1007/bf00281469}
+  {\path{doi:10.1007/bf00281469}}.
+
 \bibitem{vandenBergLessard2015}
 Jan~Bouwe van~den Berg and Jean-Philippe Lessard.
 \newblock Rigorous numerics in dynamics.
@@ -171,5 +403,11 @@ Jan~Bouwe van~den Berg and Ray Sheombarsing.
 \newblock {\em Journal of Computational Dynamics}, 8(3):353--401, 2021.
 \newblock \href {https://doi.org/10.3934/jcd.2021015}
   {\path{doi:10.3934/jcd.2021015}}.
+
+\bibitem{WangMischaikowGameiro2026}
+Fengyang Wang, Konstantin Mischaikow, and Marcio Gameiro.
+\newblock A {Lean}~4 framework for the radii polynomial method, 2026.
+\newblock Preprint, arXiv:2610.02335v3.
+\newblock URL: \url{https://arxiv.org/abs/2610.02335v3}.
 
 \end{thebibliography}
