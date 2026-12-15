@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does the plasma end? | Stellarator equilibria · Patrick Iben</title>
+<meta name="description" content="Explore three explicit sharp-boundary MHD equilibria. Rotate the interface, compare its Fourier modes, and check the bounds with open Python, MPFR and Lean 4 code.">
+<link rel="canonical" href="https://patrickiben.github.io/stellarator-mhd-cap/">
+<meta property="og:title" content="Where does the plasma end?"><meta property="og:type" content="website">
+<meta property="og:description" content="A computer-assisted proof for three plasma boundaries. Explore the profiles, then reproduce the calculation.">
+<meta property="og:url" content="https://patrickiben.github.io/stellarator-mhd-cap/">
+<meta property="og:image" content="https://patrickiben.github.io/stellarator-mhd-cap/media/preview.png">
+<meta property="og:image:alt" content="A magnified toroidal Fourier profile and the title Where does the plasma end?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Patrick Iben"><meta name="theme-color" content="#091f35">
+<meta name="citation_title" content="Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria">
+<meta name="citation_author" content="Iben, Patrick"><meta name="citation_publication_date" content="2026/12/14"><meta name="citation_pdf_url" content="https://patrickiben.github.io/stellarator-mhd-cap/paper/main.pdf">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","name":"Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria","author":{"@type":"Person","name":"Patrick Iben"},"url":"https://patrickiben.github.io/stellarator-mhd-cap/paper/main.pdf","datePublished":"2026-12-14","isAccessibleForFree":true,"isBasedOn":"https://doi.org/10.5281/zenodo.24992541","keywords":"stellarator, magnetohydrodynamics, plasma equilibrium, free boundary, computer-assisted proof"}</script>
+<style>*{box-sizing:border-box}
+:root{--ink:#102f49;--sky:#091f35;--blue:#075888;--glint:#8ce1f2;--sun:#ffbf69;--line:#bdcfd9}
+body{font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0;color:var(--ink);background:white}
+a{color:var(--blue);font-weight:600;text-underline-offset:.23em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+.wrap{width:min(1190px,90%);margin:auto}
+.skip{position:fixed;background:white;z-index:9;padding:12px;left:2%;top:-8em}.skip:focus{top:6px}
+button,a.button,.action{font:inherit;font-weight:600;font-size:16px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:8px;border:1px solid currentColor;background:transparent;color:var(--blue);padding:9px 16px}
+:focus-visible{outline:3px solid #e44707;outline-offset:4px}
+header,.sky,.deep,footer{background:var(--sky);color:#f9fbff}
+header a,.sky a,.deep a,footer a{color:var(--glint)}
+header :focus-visible,.sky :focus-visible,.deep :focus-visible,footer :focus-visible{outline-color:var(--sun)}
+nav,nav div,.brand,footer .wrap,.links,.pair,.orbit,.key,#cases{display:flex;align-items:center}
+nav{justify-content:space-between;min-height:80px;border-bottom:1px solid #365169}
+nav a,footer a{font-size:15px;display:inline-flex;align-items:center;min-height:44px;color:#f9fbff;text-decoration:none}
+nav a:hover,footer a:hover{text-decoration:underline}
+.brand{font-size:20px;gap:12px;letter-spacing:-.45px}
+.brand svg{color:var(--glint)}
+nav div{gap:clamp(18px,3vw,48px)}
+.repo{color:var(--glint)}
+.hero,.two{display:grid;align-items:center;gap:5%;grid-template-columns:43fr 52fr}
+.hero{grid-template-columns:2fr 3fr;gap:1%;min-height:535px;padding:44px 0 61px}
+.hero>* ,.two>*{min-width:0}
+.intro{z-index:1}
+.topic{color:#9ee3f1;letter-spacing:.02em;font-weight:550;font-size:17px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.05;font-weight:400;letter-spacing:-.04em;margin:0}
+h1{font-size:clamp(54px,5.6vw,79px);max-width:11em}
+h2{font-size:clamp(39px,4vw,58px);margin-bottom:29px}
+h3{font-size:23px;line-height:1.25;letter-spacing:-.02em;margin:0 0 14px}
+p{margin:0 0 1em;max-width:68ch}
+.intro p:not(.topic){color:#dbe7f3;font-size:18px;line-height:1.52}
+.intro h1{margin-bottom:24px}
+.links{gap:25px;flex-wrap:wrap;margin-top:30px}
+.action,.sky .action{color:#081e32;background:var(--sun);border-color:var(--sun)}
+.action:hover{background:#ffdb9e}
+.links a:last-child{color:white;font-size:16px}
+figure{margin:0}
+#heroPlot{position:relative;align-self:center}
+canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:pan-y}
+canvas:active{cursor:grabbing}
+#heroPlot figcaption{display:flex;align-items:center;gap:16px;color:#c1d8e5;max-width:95%;margin:0 auto}
+figcaption,.small{font-size:14px;line-height:1.48}
+.orbit{gap:6px;flex:none}
+.orbit button{color:#d1f2ff;border-color:#658297;padding:2px 10px;font-size:22px;min-width:42px}
+#reset{font-size:14px}
+.orbit button:hover{background:#254667}
+.band{padding:68px 0}
+#cases{flex-wrap:wrap;gap:8px;margin-bottom:35px}
+#cases button{border-color:#8298ac}
+#cases button[aria-pressed=true],.button:hover{background:#0c4567;color:white;border-color:#0c4567}
+#cases button:hover,.plain:hover{box-shadow:inset 0 0 0 1px currentColor}
+.pair{justify-content:space-between;margin-top:24px;font-weight:600}
+input{accent-color:#116684;cursor:pointer}
+input[type=range]{display:block;width:100%;height:42px;margin:0}
+.check{font-size:16px;display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin:0}
+.plain{padding:0;border-color:transparent;text-decoration:underline;text-underline-offset:4px;margin-top:10px;font-size:15px}
+.key{justify-content:center;gap:21px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.key span:before{content:'';display:inline-block;width:26px;vertical-align:middle;border-bottom:3px solid #006b91;margin-right:8px}
+.key #guide:before{border-color:#9c4510;border-bottom-style:dashed}
+#trace{width:100%;display:block;font-size:16px;fill:#25435b}
+.plot figcaption{color:#36536a}
+details{margin-top:12px}
+summary{cursor:pointer;padding:8px 0;font-size:16px;font-weight:600}
+.method{margin-top:32px;border-top:1px solid var(--line);padding-top:14px}
+.method p{margin-top:12px;max-width:84ch}
+table{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px;border-bottom:1px solid var(--line);text-align:right}
+.deep{background:#0c2a42;color:#deedf8}
+.deep .method{border-color:#496479}
+.measure{border-left:1px solid #496479;padding-left:10%}
+#factor{font-size:clamp(55px,5.5vw,80px);font-variant-numeric:tabular-nums;line-height:1.22;letter-spacing:-.05em;color:var(--sun)}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px 15px;font-size:16px}
+dd{margin:0;color:white;font-variant-numeric:tabular-nums}
+#answer{margin-top:10px;color:#bdf1ff;font-size:16px}
+.lead{font-size:19px;margin-bottom:35px}
+#verify .two,#learn .two{align-items:start;grid-template-columns:1fr 1fr;gap:6%}
+.code{position:relative;background:#edf4f8;padding:55px 16px 16px;border-radius:8px}
+#copy{position:absolute;right:8px;top:6px;padding:4px 14px;font-size:14px;min-height:36px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+.tint{background:#f1f6f9}
+.shelf a{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-decoration:none}
+.shelf a:hover{text-decoration:underline}
+.shelf span{color:#44647b;font-size:14px;font-weight:400;white-space:nowrap}
+footer .wrap{gap:25px;padding:29px 0;flex-wrap:wrap}footer strong{margin-right:auto}
+@media(max-width:940px){.hero{grid-template-columns:46% 53%}.intro p:not(.topic){font-size:16px}#heroPlot figcaption{flex-direction:column;align-items:center;text-align:center}.measure{padding-left:6%}.links{gap:15px}}
+@media(max-width:780px){.hero,.two,#learn .two,#verify .two{grid-template-columns:1fr;gap:26px}.hero{padding:32px 0 40px}.topic{margin:0 0 8px}h1{font-size:clamp(45px,9vw,64px)}.intro h1{margin-bottom:17px}.intro p{max-width:38em}.links{margin-top:20px}#heroPlot{justify-self:center;width:min(100%,530px)}.measure{padding:24px 0 0;border:0;border-top:1px solid #496479}.band{padding:42px 0}body{font-size:16px}.brand{font-size:17px;gap:5px}.brand svg{width:35px}nav{min-height:65px}nav div{gap:14px}nav a{font-size:14px}footer .wrap{gap:6px 20px}footer strong{width:100%}#cases button{padding:8px 11px;font-size:14px}#trace{font-size:20px}.key{font-size:13px;gap:6px 15px}}
+@media(max-width:510px){nav{flex-wrap:wrap;padding:6px 0}nav div{width:100%;justify-content:space-between}nav div a{min-height:34px}.links a,.links a:last-child{font-size:14px}.links a.action{padding:9px 11px}#cases{gap:5px}#cases button{padding:8px;font-size:13px}dl{font-size:14px;display:block}dd{margin-bottom:10px}.key{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{header,footer,.orbit,.links,button,.code,.skip,.action,.check,input{display:none!important}body,body *{color:black!important;background:white!important}.hero{min-height:0}.band{padding:22px 0}section,figure{break-inside:avoid}.wrap{width:100%}#heroPlot{max-width:450px}}
+.poster{height:auto}
+.locator{display:flex;align-items:center;gap:18px;margin:16px 0 24px}
+#locator{width:39%;height:auto;display:block;border-radius:10px;background:#091f35}
+.locator p{font-size:16px;margin:0;line-height:1.5}
+@media(max-width:980px){.locator{gap:10px}.locator p{font-size:14px}}
+@media(max-width:370px){.locator p{font-size:13px}}</style></head>
+<body>
+<a href="#explore" class="skip">Skip to controls</a>
+<header><nav class="wrap" aria-label="Main"><a href="#top" id="home" class="brand"><svg viewBox="0 0 56 46" width="47" height="42" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><g transform="rotate(-22 28 23)"><ellipse cx="28" cy="23" rx="26" ry="13"/><ellipse cx="28" cy="23" rx="22" ry="18" transform="rotate(45 28 23)"/><ellipse cx="28" cy="23" rx="12" ry="21" transform="rotate(25 28 23)"/><ellipse cx="28" cy="23" rx="6" ry="19" transform="rotate(8 28 23)"/></g></svg>Patrick Iben</a><div><a href="#explore">Explore</a><a href="#verify">Verify</a><a href="#learn">Learn</a><a href="https://github.com/patrickiben/stellarator-mhd-cap" class="repo">GitHub ↗</a></div></nav></header>
+<main id="top">
+<section class="sky"><div class="wrap hero">
+<div class="intro"><p class="topic">Stellarator equilibria</p><h1>Where does the plasma end?</h1>
+<p>Fix the shape of a conducting wall. Inside it, magnetic fields and pressure have to balance. Can we locate the surface where plasma meets vacuum?</p>
+<p>For three specific walls, a computer-assisted proof puts that surface inside a narrow, measurable range.</p>
+<div class="links"><a id="start" class="action" href="#explore">Explore the profiles ↓</a><a href="paper/main.pdf">Read the paper <span>↗</span></a></div></div>
+<figure id="heroPlot"><canvas id="surface" width="1300" height="844" role="img" aria-label="Illustration of the toroidal trial surface. The highlighted ring marks a cross-section."></canvas>
+<figcaption><div class="orbit"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button><button id="reset">Reset view</button></div><span id="scale">One field period wrapped into a ring. Shape exaggerated.</span></figcaption></figure>
+</div></section>
+<noscript><p class="wrap">The interactive views require JavaScript. The <a href="paper/main.pdf">paper</a>, <a href="symmetry/Symmetry-distance.txt">symmetry calculation</a> and <a href="https://github.com/patrickiben/stellarator-mhd-cap">open kit</a> work without it.</p></noscript>
+<section id="explore" class="wrap band">
+<h2>Take a cross-section</h2>
+<div id="cases" role="group" aria-label="Wall configuration">
+<button id="shell" data-i="2" aria-pressed="true">Toroidal shell</button><button id="c1" data-i="0" aria-pressed="false">Cylinder A</button><button id="c2" data-i="1" aria-pressed="false">Cylinder B</button>
+</div>
+<div class="two">
+<div>
+<h3 id="title">A curved boundary</h3><p id="setup"></p>
+<div class="locator"><canvas id="locator" width="520" height="338" aria-hidden="true"></canvas><p>Move the gold loop with the phase slider. The graph tracks the changes around that slice. Zero marks the reference circle.</p></div>
+<div class="pair"><label for="phi">Phase φ</label><output id="phase" for="phi">48°</output></div>
+<input type="range" id="phi" min="0" max="360" step="1" value="48">
+<label class="check"><input id="helix" type="checkbox" checked>Overlay the leading symmetric part</label>
+<button type="button" class="plain" id="csv">Download cosine coefficients (CSV)</button>
+</div>
+<figure class="plot">
+<div class="key"><span id="fullkey">Trial profile</span><span id="guide">Leading term</span></div>
+<svg id="trace" viewBox="0 0 610 298" role="img" aria-labelledby="pTitle pDesc"><title id="pTitle">Log-radius against angle around a cross-section</title><desc id="pDesc">The blue curve is the archived Fourier approximation. The dashed line keeps only its largest cosine term.</desc><g id="axes"></g><path id="single" fill="none" stroke="#9c4510" stroke-dasharray="8 6" stroke-width="2.7"/><path id="complete" fill="none" stroke="#006b91" stroke-width="3.5"/></svg>
+<figcaption>Vertical axis in millionths of log-radius. Horizontal axis θ around the slice. Curves use ordinary browser arithmetic. The dashed line shows a single term. The best symmetric fit can contain many terms.</figcaption>
+<details><summary>Inspect this slice as a table</summary><table><thead><tr><th>θ</th><th>Trial × 10⁶</th><th>Leading term × 10⁶</th></tr></thead><tbody id="samples"></tbody></table></details>
+</figure></div>
+<details class="method"><summary>How to read the geometry</summary><p>The trial profile is a sum of real cosines, η̃ = Σ q<sub>mn</sub> cos(mθ + nφ), with one coefficient per frequency pair. Radius in reference units is exp(η). The graph uses η̃ directly. In the illustration the displayed tube radius is 1 + 850η̃. Blue and gold shading helps show depth and shape. The major radius and length are schematic. The straight cases show one repeat. The shell wraps a single period into a full ring so that the variation is visible.</p><p>The proof uses a stellarator-symmetric class, fixed magnetic circulations, zero mean log-radius and the prescribed period. The wall has two helical modulations. Each region has a curl-free field. A current sheet separates them.</p></details>
+</section>
+<section class="deep" id="result"><div class="wrap band"><div class="two">
+<div><h2>Could one angle explain the shape?</h2><p>A perfectly symmetric profile stays the same as you follow some fixed direction around the surface. If the model is that simple, any two points along that direction must agree.</p>
+<p>Two waves survive in the exact interface. Their directions, (2, 1) and (−3, 2), are independent. No nontrivial one-parameter family of angular translations preserves both.</p>
+<p>We can go further. How far would even the <em>best</em> symmetric profile miss the boundary?</p><a href="symmetry/Symmetry-distance.txt">Read the derivation ↗</a></div>
+<div class="measure"><h3 id="caseName">Toroidal shell</h3>
+<div id="factor"></div><p>Lower bound on the largest mismatch of any continuously symmetric profile, divided by the upper bound on trial error.</p>
+<dl><dt>Minimum mismatch, lower bound</dt><dd id="lower"></dd><dt>Pointwise error, upper bound</dt><dd id="error"></dd></dl>
+<p class="small">Both quantities use log-radius at the same angles. This calculation follows from the paper and the archived coefficients. It is separate from the original existence proof.</p>
+<button id="check" class="action">Check all three bounds</button>
+<div id="answer" role="status"></div></div></div>
+<details class="method"><summary>What the browser checks</summary><p>For each case, integer arithmetic checks the energy-to-pointwise conversion, bounds the contribution of all omitted cosines, and tests a pair of points that a symmetric approximation would have to match. The pair gives a conservative lower bound on the ratio. The check uses the bundled trial coefficients. Run the scripts to authenticate the inputs. The more precise lower bound comes from optimizing the gap in the <a href="symmetry/Symmetry-distance.txt">full calculation</a>. Both use the paper’s analytic estimates as premises. Neither runs the field solver.</p><p>Run the two Python scripts below to check both calculations independently of this page.</p></details>
+</div></section>
+<section id="verify" class="wrap band"><h2>Reproduce the result</h2><p class="lead">Start with the shape calculation using only Python. To check the underlying existence proof, follow the numerical and formal tracks in the full kit.</p>
+<div class="two"><div><h3>Check the symmetry gap</h3><p>Use Python 3.10 or newer. The first check reads the trial files. The second uses only the theorem statements.</p>
+<div class="code"><button id="copy">Copy</button><pre id="commands" tabindex="0" aria-label="Commands for a fresh clone">git clone https://github.com/patrickiben/stellarator-mhd-cap.git
+cd stellarator-mhd-cap
+python3 -IBS symmetry/distance.py public_kit
+python3 -IBS symmetry/two_points.py paper/main.tex</pre></div>
+<p id="copyinfo" role="status"></p><a href="symmetry/distances.txt">Compare expected output ↗</a>
+</div><div><h3>Check the proof</h3><p>Two implementations use different arithmetic to check 31 inequalities each. Lean checks the contraction argument under stated hypotheses. The analytic estimates remain part of the mathematical proof.</p>
+<p><a href="https://github.com/patrickiben/stellarator-mhd-cap/blob/main/REPRODUCE.md">Full replay instructions</a> · <a href="https://doi.org/10.5281/zenodo.24992541">Archived kit</a> · <a href="https://github.com/patrickiben/stellarator-mhd-cap/actions/workflows/replay.yml">Linux runs</a></p>
+<p><a href="https://github.com/patrickiben/stellarator-mhd-cap/blob/main/VALIDATE.md">Choose an independent test</a> of a bound, the boundary conditions or a solver. Both confirmations and counterexamples are welcome.</p>
+<a id="review" href="https://github.com/patrickiben/stellarator-mhd-cap/issues/new?template=validation.yml" class="button">Report an independent check ↗</a></div></div>
+<details class="method"><summary>What the proof establishes</summary><p>For each of the three specified walls the proof locates a locally unique equilibrium inside a particular ball in a weighted norm. The normalized pressure jump is at least 0.124998. The analysis leaves global uniqueness, dynamical stability and practical reactor performance open. The curved example has an inner conductor, aspect ratio 10,000 and 5,000 field periods.</p></details>
+</section>
+<section id="learn" class="tint"><div class="wrap band"><h2>Learn the argument</h2>
+<div class="two"><div><h3>Try the teaching lab</h3><p>Change a mode, test a contraction radius, find the corresponding passage, then quiz yourself. The sliders use rounded values for teaching.</p>
+<a class="button" href="education/teaching/Stellarator_JMP_Interactive_Lab.html">Open the interactive lab ↗</a></div>
+<div><h3>Read at your own pace</h3>
+<div class="shelf">
+<a href="education/teaching/Stellarator_JMP_One_Pager.pdf">One-page overview <span>PDF</span></a>
+<a href="education/teaching/Stellarator_JMP_Slides.pdf">Slides <span>15 pages</span></a>
+<a href="education/teaching/Stellarator_JMP_Study_Guide.pdf">Study guide <span>17 pages</span></a>
+<a href="education/teaching/Stellarator_JMP_Companion.pdf">Section-by-section companion <span>78 pages</span></a>
+<a href="education/teaching/Stellarator_JMP_Companion_Interleaved.pdf">Paper and commentary <span>128 pages</span></a>
+<a href="paper/main.pdf">Research paper <span>57 pages</span></a>
+</div></div></div>
+</div></section></main>
+<footer><div class="wrap"><strong>Patrick Iben</strong><a href="https://github.com/patrickiben/stellarator-mhd-cap">Source &amp; citation</a><a href="https://github.com/patrickiben/stellarator-mhd-cap/releases">Offline downloads</a><a href="#top">Back to top ↑</a></div></footer>
+<script type="application/json" id="data">[{"key": "straight_1e4", "name": "Cylinder A", "setup": "A straight, periodic cylinder with wall amplitude 0.0001.", "r": "2e-11", "c": "0.040558", "error": "2.69e-10", "modes": [[7, 0, "-1.08667912141539148e-12"], [-5, 1, "-4.40400292927972226e-09"], [2, 1, "9.59493107337364972e-05"], [-3, 2, "1.74439240256224686e-05"], [4, 2, "3.19124133849637301e-09"], [-8, 3, "-1.97075147931401155e-13"], [-1, 3, "1.08067719634997618e-09"], [6, 3, "5.93809549594118002e-14"], [-6, 4, "-6.59341126142823084e-10"], [1, 4, "-2.54659366358228955e-13"], [-4, 5, "2.07370052834657797e-13"], [-9, 6, "-7.01452902981365988e-14"]], "sha256": "879031b27b40a949e1c7edf3712192881cacb9876ef69d43cbbc6238c6897c75", "torus": false, "claim": 64800, "lower": "0.00001743431788"}, {"key": "straight_2e4", "name": "Cylinder B", "setup": "A straight, periodic cylinder with wall amplitude 0.0002, twice the amplitude in A.", "r": "7.5e-10", "c": "0.040558", "error": "1.01e-8", "modes": [[7, 0, "-8.69407339057845995e-12"], [-5, 1, "-1.76160062711926716e-08"], [2, 1, "1.91898627822630768e-04"], [-3, 2, "3.48878570878185439e-05"], [4, 2, "1.27649667679386017e-08"], [-8, 3, "-1.57683110868880298e-12"], [-1, 3, "4.32270612708029003e-09"], [6, 3, "4.74995451303170038e-13"], [-6, 4, "-2.63736363302642010e-09"], [1, 4, "-2.03725998929596273e-12"], [-4, 5, "1.65897108216971333e-12"], [-9, 6, "-5.61231567502507754e-13"]], "sha256": "bd54d0ebe56303282dfa796954db01bcbb619d8776545040e3a4ae8aa62af073", "torus": false, "claim": 3440, "lower": "0.00003484040104"}, {"key": "curved_1e4", "name": "Toroidal shell", "setup": "A weakly curved shell with wall amplitude 0.0001, aspect ratio 10,000 and 5,000 field periods.", "r": "7e-10", "c": "0.043066", "error": "8.85e-9", "modes": [[1, 0, "2.13629411706431626e-04"], [2, 0, "-1.07995072691794200e-08"], [3, 0, "-1.29301291514541854e-12"], [7, 0, "-1.07495351191232896e-12"], [-6, 1, "-2.93552550627237158e-12"], [-5, 1, "-4.13853818608566312e-09"], [-4, 1, "4.82070378748141147e-13"], [0, 1, "2.35139696410074122e-12"], [1, 1, "-1.31087028058308140e-08"], [2, 1, "9.34909250491706468e-05"], [3, 1, "1.29563885361500329e-08"], [4, 1, "-8.17898950050208488e-13"], [-5, 2, "-1.48314356799922789e-12"], [-4, 2, "-4.43730501788843919e-10"], [-3, 2, "1.68999910736715642e-05"], [-2, 2, "-2.26615106294889996e-09"], [3, 2, "-7.41006862979933479e-13"], [4, 2, "3.49081634773595271e-09"], [5, 2, "3.93755161202279751e-13"], [-8, 3, "-1.69022685366585542e-13"], [-2, 3, "1.62892247958539061e-12"], [-1, 3, "8.25985801236764018e-10"], [0, 3, "4.25357333006244432e-13"], [6, 3, "5.47454767404339402e-14"], [-7, 4, "-7.52074587510126872e-13"], [-6, 4, "-6.72322989331060272e-10"], [-5, 4, "7.86629955077558245e-14"], [1, 4, "-2.17714173739083518e-13"], [-4, 5, "2.07963334745836631e-13"], [-9, 6, "-7.04536108858141814e-14"]], "sha256": "413410a466908e92c65794619d440c24138ba286e721554d1d9cdc9a639c02de", "torus": true, "claim": 11000, "lower": "0.00009880045883"}]</script><script>'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+let idx=2,phi=48,spin=0,tilt=.56,drag=null;
+const tau=2*Math.PI, {cos,sin,abs,sqrt,min,max}=Math;
+const eta=(modes,t,p)=>modes.reduce((s,[m,n,q])=>s+Number(q)*cos(m*t+n*p),0);
+const degrees=t=>t*tau/360;
+const leading=c=>c.modes.find(([m,n])=>c.torus?m===1&&n===0:m===2&&n===1);
+const canvas=$('surface'),ctx=canvas.getContext('2d');
+const texWidth=144,texHeight=88;
+let shape;
+function prepare(){
+  const c=data[idx];shape=[];
+  for(let i=0;i<=texWidth;i++){
+    let line=[],p=tau*i/texWidth;
+    for(let j=0;j<=texHeight;j++){
+      const t=tau*j/texHeight,v=eta(c.modes,t,p),r=1+850*v;
+      line.push([r*cos(t),r*sin(t),p,v]);
+    }
+    shape.push(line);
+  }
+}
+function screen(x,y,z){
+  let u=x,v=y*sin(tilt)-z*cos(tilt),r=idx===2?-.24:-.32;
+  return [650+(u*cos(r)-v*sin(r))*155,422+(v*cos(r)+u*sin(r))*155,y*cos(tilt)+z*sin(tilt)];
+}
+function project([s,h,p,v]){
+  if(idx===2)return screen((2.42+s)*cos(p+spin),(2.42+s)*sin(p+spin),h);
+  let a=(p/Math.PI-1)*2.92;
+  return screen(a*.94-(s*cos(spin)-h*sin(spin))*.342,a*.342+(s*cos(spin)-h*sin(spin))*.94,s*sin(spin)+h*cos(spin));
+}
+function surface(){
+  ctx.clearRect(0,0,1300,844);
+  let points=shape.map(line=>line.map(project)),faces=[];
+  for(let i=0;i<texWidth;i++)for(let j=0;j<texHeight;j++){
+    const a=points[i][j],b=points[i+1][j],c=points[i+1][j+1],d=points[i][j+1];
+    let dx=b[0]-a[0],dy=b[1]-a[1],dz=155*(b[2]-a[2]),ex=d[0]-a[0],ey=d[1]-a[1],ez=155*(d[2]-a[2]);
+    let nx=dy*ez-dz*ey,ny=dz*ex-dx*ez,nz=dx*ey-dy*ex;
+    if(idx===2&&nz<0)continue;
+    let length=Math.hypot(nx,ny,nz)*(nz<0?-1:1);nx/=length;ny/=length;nz/=length;
+    let q=(shape[i][j][3]+shape[i+1][j+1][3])/2;
+    let z=(a[2]+b[2]+c[2]+d[2])/4;
+    const lum=max(0,-.36*nx-.76*ny+.55*nz);
+    const spec=Math.pow(max(0,-.26*nx-.47*ny+.842*nz),24),edge=Math.pow(1-nz,2.7);
+    let k=.34+.63*lum+z*.044;
+    const s=max(0,min(1,.43+q*(idx===0?4400:idx===1?2200:1500)));
+    let rgb=[12+48*s,75+139*s,150+90*s].map((base,l)=>Math.round(max(0,min(255,base*k+spec*112+edge*(l===0?56:103)))));
+    faces.push([z,a,b,c,d,'rgb('+rgb.join(',')+')',i,j]);
+  }
+  faces.sort((a,b)=>a[0]-b[0]);
+  ctx.lineJoin='round';
+
+  const line=(a,b,col,w)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()};
+  for(const [z,a,b,c,d,color,i,j] of faces){
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.stroke();
+    if(i%4===0)line(a,d,'rgba(194,244,255,.34)',1.4);
+    if(j%4===0)line(a,b,'rgba(196,244,255,.28)',1.3);
+    if(idx!==2&&i===texWidth-1)line(b,c,'#9bdaed',2);
+  }
+  // Exact selected phase, drawn above the illustration, including the hidden arc.
+  const seq=[];for(let j=0;j<=160;j++){
+    let t=tau*j/160,p=degrees(phi),r=1+850*eta(data[idx].modes,t,p);
+    seq.push(project([r*cos(t),r*sin(t),p,0]));
+  }
+  function ring(col,w){ctx.beginPath();seq.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+  ring('rgba(40,33,19,.42)',10);ring('#ffbe5a',5);
+  const [tx,ty]=seq.reduce((a,b)=>a[1]<b[1]?a:b);
+  ctx.beginPath();ctx.arc(tx,ty,7,0,tau);ctx.fillStyle='#ffca75';ctx.fill();
+  const view=$('locator'),mini=view.getContext('2d');
+  mini.clearRect(0,0,view.width,view.height);mini.drawImage(canvas,0,0,view.width,view.height);
+}
+function trace(){
+  let c=data[idx],p=degrees(phi),single=leading(c);
+  let h=[120,245,340][idx];
+  const x=t=>69+519*t/360,y=v=>130-110*v/h;
+  let axes='';
+  for(let v of [-h,0,h]){
+    axes+='<line x1="69" x2="588" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(v===0?'#7097ac':'#c6d7de')+'"/><text x="59" text-anchor="end" y="'+(y(v)+6)+'">'+v+'</text>';
+  }
+  for(let a of [0,90,180,270,360])axes+='<text x="'+x(a)+'" y="269" text-anchor="middle">'+a+'°</text>';
+  $('axes').innerHTML=axes;let full='',ref='',tbl='';
+  for(let j=0;j<=360;j++){
+    let v=1e6*eta(c.modes,degrees(j),p), w=1e6*eta([single],degrees(j),p);
+    full+=(j?'L':'M')+x(j)+' '+y(v);ref+=(j?'L':'M')+x(j)+' '+y(w);
+    if(j%45===0)tbl+='<tr><th scope="row">'+j+'°</th><td>'+v.toFixed(4)+'</td><td>'+w.toFixed(4)+'</td></tr>';
+  }
+  $('complete').setAttribute('d',full);$('single').setAttribute('d',ref);
+  $('guide').hidden=!$('helix').checked;$('single').style.visibility=$('helix').checked?'visible':'hidden';
+  $('samples').innerHTML=tbl;$('phase').textContent=phi+'°';$('phi').setAttribute('aria-valuetext',phi+' degrees');
+  $('pDesc').textContent='Section at '+phi+' degrees. The solid curve uses all '+c.modes.length+' modes. A table follows the plot.';
+}
+function paint(){
+ const c=data[idx];document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===idx)));
+ $('setup').textContent=c.setup;$('title').textContent=c.name+' · '+c.modes.length+' modes';$('caseName').textContent=c.name;
+ $('fullkey').textContent='All '+c.modes.length+' terms';$('guide').textContent=idx===2?'cos θ only':'cos(2θ + φ) only';
+ $('factor').textContent='Over '+c.claim.toLocaleString('en-US')+'×';
+ $('lower').textContent=c.lower;$('error').textContent=c.error;
+ $('scale').textContent=(idx===2?'One period wrapped into a ring.':'One repeat of a straight cylinder.')+' Log-radius magnified 850×. Drag to rotate.';
+ canvas.setAttribute('aria-label',c.name+' trial interface with a gold cross-section at '+phi+' degrees. Illustrative geometry.');
+ prepare();surface();trace();
+}
+for(const btn of document.querySelectorAll('#cases button'))btn.onclick=()=>{idx=Number(btn.dataset.i);spin=0;tilt=.56;paint()};
+$('phi').oninput=e=>{phi=Number(e.target.value);trace();surface();canvas.setAttribute('aria-label',data[idx].name+' trial surface. Gold ring at '+phi+' degrees.')};
+$('helix').onchange=trace;
+$('left').onclick=()=>{spin-=.38;surface()};$('right').onclick=()=>{spin+=.38;surface()};
+$('reset').onclick=()=>{spin=0;tilt=.56;surface()};
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,spin,tilt];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){spin=drag[2]+(e.clientX-drag[0])*.011;tilt=min(1.06,max(.12,drag[3]+(e.clientY-drag[1])*.006));surface()}};
+canvas.onlostpointercapture=()=>{drag=null};
+$('csv').onclick=()=>{
+ const c=data[idx],a=document.createElement('a');
+ let blob=new Blob(['m,n,cosine_amplitude\r\n'+c.modes.map(row=>row.join(',')).join('\r\n')+'\r\n'],{type:'text/csv'});
+ a.href=URL.createObjectURL(blob);a.download=c.key+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('commands').textContent);$('copyinfo').textContent='Commands copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('commands'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);$('copyinfo').textContent='Commands selected. Use your browser’s Copy command.'}};
+// Base-10 to integer on a common exact lattice. No trig or floating-point comparisons here.
+function units(x){
+ const match=/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/.exec(x);
+ if(!match)throw Error('Invalid coefficient.');
+ let places=48+Number(match[4]||0)-(match[3]||'').length;
+ if(places<0||places>60)throw Error('Out of range.');
+ return BigInt(match[1]+match[2]+(match[3]||''))*10n**BigInt(places);
+}
+function gap(c,i){
+ const u=10n**48n,R=units(c.r),C=units(c.c),E=units(c.error);
+ if(E<=0n||C<=0n||R<=0n||8n*R*R*u*u>27n*E*E*C*C)throw Error('Check the radius and normalization.');
+ let terms=new Map(c.modes.map(([m,n,a])=>[m+','+n,units(a)]));
+ if(terms.size!==c.modes.length||terms.size!==[12,12,30][i])throw Error('Check the mode inventory.');
+ const take=k=>{const a=terms.get(k);if(!(a>0n))throw Error('Principal mode missing.');terms.delete(k);return a};
+ const a=take('2,1'),b=take('-3,2'),t=i===2?take('1,0'):0n;
+ let budget=E;
+ for(let q of terms.values())budget+=q<0n?-q:q;
+ // At cos(d)=3/10, sin(d)>9539/10000. Use the two-point lower bound, rounded down.
+ const along=i===2?(5n*a+3n*b)*9539n/50000n:b;
+ const other=i===2?t-a-b:a-b;
+ const diff=(along<other?along:other)-budget;
+ if(diff<=BigInt(c.claim)*E)throw Error('The stated factor did not pass.');
+ return (diff/E).toString();
+}
+$('check').onclick=()=>{
+ try{
+ const proof=data.map((c,i)=>c.name+' ≥ '+gap(c,i)+'×');
+ $('answer').textContent='All three comparisons pass using integers. '+proof.join(' · ')+'. Assumes the stated proof bounds.';
+ }catch(e){$('answer').textContent='Check failed. '+e.message}
+};
+paint();</script></body></html>

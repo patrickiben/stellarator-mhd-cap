@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does the plasma end? | Stellarator equilibria · Patrick Iben</title>
+<meta name="description" content="Explore three explicit sharp-boundary MHD equilibria. Rotate the interface, compare its Fourier modes, and check the bounds with open Python, MPFR and Lean 4 code.">
+<link rel="canonical" href="https://patrickiben.github.io/stellarator-mhd-cap/">
+<meta property="og:title" content="Where does the plasma end?"><meta property="og:type" content="website">
+<meta property="og:description" content="A computer-assisted proof for three plasma boundaries. Explore the profiles, then reproduce the calculation.">
+<meta property="og:url" content="https://patrickiben.github.io/stellarator-mhd-cap/">
+<meta property="og:image" content="https://patrickiben.github.io/stellarator-mhd-cap/media/preview.png">
+<meta property="og:image:alt" content="A magnified toroidal Fourier profile and the title Where does the plasma end?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Patrick Iben"><meta name="theme-color" content="#091f35">
+<meta name="citation_title" content="Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria">
+<meta name="citation_author" content="Iben, Patrick"><meta name="citation_publication_date" content="2026/12/14"><meta name="citation_pdf_url" content="https://patrickiben.github.io/stellarator-mhd-cap/paper/main.pdf">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","name":"Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria","author":{"@type":"Person","name":"Patrick Iben"},"url":"https://patrickiben.github.io/stellarator-mhd-cap/paper/main.pdf","datePublished":"2026-12-14","isAccessibleForFree":true,"isBasedOn":"https://doi.org/10.5281/zenodo.24992541","keywords":"stellarator, magnetohydrodynamics, plasma equilibrium, free boundary, computer-assisted proof"}</script>
+<style>@@CSS@@</style></head>
+<body>
+<a href="#explore" class="skip">Skip to controls</a>
+<header><nav class="wrap" aria-label="Main"><a href="#top" id="home" class="brand"><svg viewBox="0 0 56 46" width="47" height="42" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><g transform="rotate(-22 28 23)"><ellipse cx="28" cy="23" rx="26" ry="13"/><ellipse cx="28" cy="23" rx="22" ry="18" transform="rotate(45 28 23)"/><ellipse cx="28" cy="23" rx="12" ry="21" transform="rotate(25 28 23)"/><ellipse cx="28" cy="23" rx="6" ry="19" transform="rotate(8 28 23)"/></g></svg>Patrick Iben</a><div><a href="#explore">Explore</a><a href="#verify">Verify</a><a href="#learn">Learn</a>@@VIDEO@@<a href="https://github.com/patrickiben/stellarator-mhd-cap" class="repo">GitHub ↗</a></div></nav></header>
+<main id="top">
+<section class="sky"><div class="wrap hero">
+<div class="intro"><p class="topic">Stellarator equilibria</p><h1>Where does the plasma end?</h1>
+<p>Fix the shape of a conducting wall. Inside it, magnetic fields and pressure have to balance. Can we locate the surface where plasma meets vacuum?</p>
+<p>For three specific walls, a computer-assisted proof puts that surface inside a narrow, measurable range.</p>
+<div class="links"><a id="start" class="action" href="#explore">Explore the profiles ↓</a><a href="paper/main.pdf">Read the paper <span>↗</span></a></div></div>
+<figure id="heroPlot"><canvas id="surface" width="1300" height="844" role="img" aria-label="Illustration of the toroidal trial surface. The highlighted ring marks a cross-section."></canvas>
+<figcaption><div class="orbit"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button><button id="reset">Reset view</button></div><span id="scale">One field period wrapped into a ring. Shape exaggerated.</span></figcaption></figure>
+</div></section>
+<noscript><p class="wrap">The interactive views require JavaScript. The <a href="paper/main.pdf">paper</a>, <a href="symmetry/Symmetry-distance.txt">symmetry calculation</a> and <a href="https://github.com/patrickiben/stellarator-mhd-cap">open kit</a> work without it.</p></noscript>
+<section id="explore" class="wrap band">
+<h2>Take a cross-section</h2>
+<div id="cases" role="group" aria-label="Wall configuration">
+<button id="shell" data-i="2" aria-pressed="true">Toroidal shell</button><button id="c1" data-i="0" aria-pressed="false">Cylinder A</button><button id="c2" data-i="1" aria-pressed="false">Cylinder B</button>
+</div>
+<div class="two">
+<div>
+<h3 id="title">A curved boundary</h3><p id="setup"></p>
+<div class="locator"><canvas id="locator" width="520" height="338" aria-hidden="true"></canvas><p>Move the gold loop with the phase slider. The graph tracks the changes around that slice. Zero marks the reference circle.</p></div>
+<div class="pair"><label for="phi">Phase φ</label><output id="phase" for="phi">48°</output></div>
+<input type="range" id="phi" min="0" max="360" step="1" value="48">
+<label class="check"><input id="helix" type="checkbox" checked>Overlay the leading symmetric part</label>
+<button type="button" class="plain" id="csv">Download cosine coefficients (CSV)</button>
+</div>
+<figure class="plot">
+<div class="key"><span id="fullkey">Trial profile</span><span id="guide">Leading term</span></div>
+<svg id="trace" viewBox="0 0 610 298" role="img" aria-labelledby="pTitle pDesc"><title id="pTitle">Log-radius against angle around a cross-section</title><desc id="pDesc">The blue curve is the archived Fourier approximation. The dashed line keeps only its largest cosine term.</desc><g id="axes"></g><path id="single" fill="none" stroke="#9c4510" stroke-dasharray="8 6" stroke-width="2.7"/><path id="complete" fill="none" stroke="#006b91" stroke-width="3.5"/></svg>
+<figcaption>Vertical axis in millionths of log-radius. Horizontal axis θ around the slice. Curves use ordinary browser arithmetic. The dashed line shows a single term. The best symmetric fit can contain many terms.</figcaption>
+<details><summary>Inspect this slice as a table</summary><table><thead><tr><th>θ</th><th>Trial × 10⁶</th><th>Leading term × 10⁶</th></tr></thead><tbody id="samples"></tbody></table></details>
+</figure></div>
+<details class="method"><summary>How to read the geometry</summary><p>The trial profile is a sum of real cosines, η̃ = Σ q<sub>mn</sub> cos(mθ + nφ), with one coefficient per frequency pair. Radius in reference units is exp(η). The graph uses η̃ directly. In the illustration the displayed tube radius is 1 + 850η̃. Blue and gold shading helps show depth and shape. The major radius and length are schematic. The straight cases show one repeat. The shell wraps a single period into a full ring so that the variation is visible.</p><p>The proof uses a stellarator-symmetric class, fixed magnetic circulations, zero mean log-radius and the prescribed period. The wall has two helical modulations. Each region has a curl-free field. A current sheet separates them.</p></details>
+</section>
+<section class="deep" id="result"><div class="wrap band"><div class="two">
+<div><h2>Could one angle explain the shape?</h2><p>A perfectly symmetric profile stays the same as you follow some fixed direction around the surface. If the model is that simple, any two points along that direction must agree.</p>
+<p>Two waves survive in the exact interface. Their directions, (2, 1) and (−3, 2), are independent. No nontrivial one-parameter family of angular translations preserves both.</p>
+<p>We can go further. How far would even the <em>best</em> symmetric profile miss the boundary?</p><a href="symmetry/Symmetry-distance.txt">Read the derivation ↗</a></div>
+<div class="measure"><h3 id="caseName">Toroidal shell</h3>
+<div id="factor"></div><p>Lower bound on the largest mismatch of any continuously symmetric profile, divided by the upper bound on trial error.</p>
+<dl><dt>Minimum mismatch, lower bound</dt><dd id="lower"></dd><dt>Pointwise error, upper bound</dt><dd id="error"></dd></dl>
+<p class="small">Both quantities use log-radius at the same angles. This calculation follows from the paper and the archived coefficients. It is separate from the original existence proof.</p>
+<button id="check" class="action">Check all three bounds</button>
+<div id="answer" role="status"></div></div></div>
+<details class="method"><summary>What the browser checks</summary><p>For each case, integer arithmetic checks the energy-to-pointwise conversion, bounds the contribution of all omitted cosines, and tests a pair of points that a symmetric approximation would have to match. The pair gives a conservative lower bound on the ratio. The check uses the bundled trial coefficients. Run the scripts to authenticate the inputs. The more precise lower bound comes from optimizing the gap in the <a href="symmetry/Symmetry-distance.txt">full calculation</a>. Both use the paper’s analytic estimates as premises. Neither runs the field solver.</p><p>Run the two Python scripts below to check both calculations independently of this page.</p></details>
+</div></section>
+<section id="verify" class="wrap band"><h2>Reproduce the result</h2><p class="lead">Start with the shape calculation using only Python. To check the underlying existence proof, follow the numerical and formal tracks in the full kit.</p>
+<div class="two"><div><h3>Check the symmetry gap</h3><p>Use Python 3.10 or newer. The first check reads the trial files. The second uses only the theorem statements.</p>
+<div class="code"><button id="copy">Copy</button><pre id="commands" tabindex="0" aria-label="Commands for a fresh clone">git clone https://github.com/patrickiben/stellarator-mhd-cap.git
+cd stellarator-mhd-cap
+python3 -IBS symmetry/distance.py public_kit
+python3 -IBS symmetry/two_points.py paper/main.tex</pre></div>
+<p id="copyinfo" role="status"></p><a href="symmetry/distances.txt">Compare expected output ↗</a>
+</div><div><h3>Check the proof</h3><p>Two implementations use different arithmetic to check 31 inequalities each. Lean checks the contraction argument under stated hypotheses. The analytic estimates remain part of the mathematical proof.</p>
+<p><a href="https://github.com/patrickiben/stellarator-mhd-cap/blob/main/REPRODUCE.md">Full replay instructions</a> · <a href="https://doi.org/10.5281/zenodo.24992541">Archived kit</a> · <a href="https://github.com/patrickiben/stellarator-mhd-cap/actions/workflows/replay.yml">Linux runs</a></p>
+<p><a href="https://github.com/patrickiben/stellarator-mhd-cap/blob/main/VALIDATE.md">Choose an independent test</a> of a bound, the boundary conditions or a solver. Both confirmations and counterexamples are welcome.</p>
+<a id="review" href="https://github.com/patrickiben/stellarator-mhd-cap/issues/new?template=validation.yml" class="button">Report an independent check ↗</a></div></div>
+<details class="method"><summary>What the proof establishes</summary><p>For each of the three specified walls the proof locates a locally unique equilibrium inside a particular ball in a weighted norm. The normalized pressure jump is at least 0.124998. The analysis leaves global uniqueness, dynamical stability and practical reactor performance open. The curved example has an inner conductor, aspect ratio 10,000 and 5,000 field periods.</p></details>
+</section>
+<section id="learn" class="tint"><div class="wrap band"><h2>Learn the argument</h2>
+<div class="two"><div>@@WATCH@@<h3>Try the teaching lab</h3><p>Change a mode, test a contraction radius, find the corresponding passage, then quiz yourself. The sliders use rounded values for teaching.</p>
+<a class="button" href="education/teaching/Stellarator_JMP_Interactive_Lab.html">Open the interactive lab ↗</a></div>
+<div><h3>Read at your own pace</h3>
+<div class="shelf">
+<a href="education/teaching/Stellarator_JMP_One_Pager.pdf">One-page overview <span>PDF</span></a>
+<a href="education/teaching/Stellarator_JMP_Slides.pdf">Slides <span>15 pages</span></a>
+<a href="education/teaching/Stellarator_JMP_Study_Guide.pdf">Study guide <span>17 pages</span></a>
+<a href="education/teaching/Stellarator_JMP_Companion.pdf">Section-by-section companion <span>78 pages</span></a>
+<a href="education/teaching/Stellarator_JMP_Companion_Interleaved.pdf">Paper and commentary <span>128 pages</span></a>
+<a href="paper/main.pdf">Research paper <span>57 pages</span></a>
+</div></div></div>
+</div></section></main>
+<footer><div class="wrap"><strong>Patrick Iben</strong><a href="https://github.com/patrickiben/stellarator-mhd-cap">Source &amp; citation</a><a href="https://github.com/patrickiben/stellarator-mhd-cap/releases">Offline downloads</a><a href="#top">Back to top ↑</a></div></footer>
+<script type="application/json" id="data">@@CASES@@</script><script>@@JS@@</script></body></html>

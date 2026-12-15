@@ -1,0 +1,3 @@
+case 1 uniform gap exceeds 17377105/10^12 error multiples at least 64598
+case 2 uniform gap exceeds 34612657/10^12 error multiples at least 3426
+case 3 uniform gap exceeds 98667125/10^12 error multiples at least 11148

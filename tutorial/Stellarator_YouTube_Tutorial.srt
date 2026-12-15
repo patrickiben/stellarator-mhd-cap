@@ -1,0 +1,374 @@
+1
+00:00:00,099 --> 00:00:04,941
+A ripple on the wall of a plasma chamber
+can twist in more than one direction.
+
+2
+00:00:05,050 --> 00:00:08,023
+But does that twist survive
+at the edge of the plasma?
+
+3
+00:00:08,094 --> 00:00:10,560
+And if a computer shows you two ripples,
+
+4
+00:00:10,681 --> 00:00:13,518
+how do you know the smaller one
+isn’t just a rounding error?
+
+5
+00:00:13,626 --> 00:00:15,399
+Let’s put that question to the test.
+
+6
+00:00:16,920 --> 00:00:19,262
+Start with a slice through the chamber.
+
+7
+00:00:19,370 --> 00:00:22,962
+The metal wall is fixed,
+and the magnetic field
+
+8
+00:00:22,972 --> 00:00:26,007
+runs along the boundary
+between plasma and vacuum.
+
+9
+00:00:26,103 --> 00:00:29,076
+Electric current flows
+in a thin sheet there.
+
+10
+00:00:29,172 --> 00:00:32,356
+We know the wall shape and
+the magnetic circulations,
+
+11
+00:00:32,415 --> 00:00:35,871
+but we still have to find the
+surface where the pressures balance.
+
+12
+00:00:37,332 --> 00:00:40,875
+Imagine unrolling that surface
+like the label on a can.
+
+13
+00:00:40,983 --> 00:00:43,919
+A single family of stripes
+leaves one direction
+
+14
+00:00:43,929 --> 00:00:46,617
+you can slide along without
+changing the pattern.
+
+15
+00:00:46,726 --> 00:00:48,697
+Now add a second family at an angle.
+
+16
+00:00:48,793 --> 00:00:51,518
+If both waves survive the error bounds,
+
+17
+00:00:51,590 --> 00:00:55,615
+there’s no direction left that preserves
+the whole pattern as you slide.
+
+18
+00:00:57,066 --> 00:01:00,039
+Let’s try the curved shell.
+Here’s the contraction test.
+
+19
+00:01:00,147 --> 00:01:03,083
+We start with a computed
+shape, called a witness,
+
+20
+00:01:03,093 --> 00:01:04,853
+and draw a neighborhood around it.
+
+21
+00:01:04,974 --> 00:01:09,197
+Think of the radius as a budget
+for correcting the whole shape,
+
+22
+00:01:09,207 --> 00:01:11,598
+with different weights
+for different ripples.
+
+23
+00:01:11,707 --> 00:01:15,225
+The slider uses rounded numbers
+to illustrate the test.
+
+24
+00:01:16,799 --> 00:01:18,894
+Drag the slider to the left.
+
+25
+00:01:18,990 --> 00:01:22,062
+Watch the ratio in the
+first box climb above one.
+
+26
+00:01:22,158 --> 00:01:24,957
+The neighborhood is now
+so small that our bound
+
+27
+00:01:24,967 --> 00:01:28,077
+can’t guarantee the next
+correction stays inside.
+
+28
+00:01:28,160 --> 00:01:30,614
+That tells us this argument
+has run out of room.
+
+29
+00:01:30,710 --> 00:01:33,225
+The same equilibrium could still be there.
+
+30
+00:01:34,666 --> 00:01:38,159
+What if we make the neighborhood
+much bigger? Look at the slope.
+
+31
+00:01:38,255 --> 00:01:41,413
+Once that number reaches one,
+the estimate can no longer
+
+32
+00:01:41,423 --> 00:01:45,399
+guarantee that each step pulls
+two guesses closer together.
+
+33
+00:01:45,495 --> 00:01:48,852
+Let’s return to the preset and
+watch both tests pass again.
+
+34
+00:01:50,287 --> 00:01:53,161
+With the ratio and slope both below one,
+
+35
+00:01:53,319 --> 00:01:56,230
+we have the two key ingredients
+of a fixed-point argument.
+
+36
+00:01:56,326 --> 00:01:59,856
+The guard checks that the estimates
+apply throughout our neighborhood.
+
+37
+00:01:59,965 --> 00:02:02,295
+The pressure floor stays positive.
+
+38
+00:02:02,378 --> 00:02:05,524
+In the proof, those bounds
+give us a solution,
+
+39
+00:02:05,534 --> 00:02:09,448
+and local uniqueness within the
+specified symmetry class and period.
+
+40
+00:02:10,899 --> 00:02:13,142
+Now switch to a circular starting shape.
+
+41
+00:02:13,251 --> 00:02:16,335
+There’s a zero in the center
+column for each wave.
+
+42
+00:02:16,406 --> 00:02:20,605
+Even a very small neighborhood around
+a circle includes the circle itself,
+
+43
+00:02:20,713 --> 00:02:24,689
+so the radius alone can’t force
+either wave to be present.
+
+44
+00:02:24,785 --> 00:02:27,313
+Let’s see what happens with
+a computed starting shape.
+
+45
+00:02:28,878 --> 00:02:30,762
+Here’s the first straight cylinder.
+
+46
+00:02:30,908 --> 00:02:35,007
+For each wave, compare the top bar
+with the shorter error bar below it.
+
+47
+00:02:35,103 --> 00:02:38,893
+Now double the wall amplitude by
+choosing the second cylinder.
+
+48
+00:02:38,977 --> 00:02:43,311
+In both examples, even after
+subtracting the full error allowance,
+
+49
+00:02:43,321 --> 00:02:45,960
+the two wave amplitudes stay above zero.
+
+50
+00:02:47,445 --> 00:02:50,034
+Back in the curved
+shell, four rows appear.
+
+51
+00:02:50,205 --> 00:02:52,200
+Focus on the two marked helical.
+
+52
+00:02:52,309 --> 00:02:55,851
+Each pair of numbers tells you
+how many times the wave repeats,
+
+53
+00:02:55,861 --> 00:02:58,586
+with a sign for each of the
+two angular directions.
+
+54
+00:02:58,695 --> 00:03:03,821
+The pairs point in different directions,
+and both amplitudes stay clear of zero.
+
+55
+00:03:03,930 --> 00:03:07,039
+That’s the test for the two crossing
+patterns we saw at the start.
+
+56
+00:03:08,566 --> 00:03:10,685
+One detail really matters here.
+
+57
+00:03:10,781 --> 00:03:14,336
+How long a section are we repeating?
+In the straight cylinder,
+
+58
+00:03:14,556 --> 00:03:17,566
+let’s choose a longer period and
+look at this particular wave.
+
+59
+00:03:17,675 --> 00:03:19,497
+The sign turns negative.
+
+60
+00:03:19,605 --> 00:03:24,819
+Shorten the period again, keeping the wave
+numbers fixed, and the sign changes back.
+
+61
+00:03:26,366 --> 00:03:29,920
+Try this question. Does
+finding a static equilibrium
+
+62
+00:03:29,930 --> 00:03:33,361
+tell us how a plasma behaves
+after a disturbance?
+
+63
+00:03:33,470 --> 00:03:35,552
+Choose the first answer and check it.
+
+64
+00:03:35,660 --> 00:03:37,854
+The proof concerns a fixed period,
+
+65
+00:03:37,987 --> 00:03:41,233
+and the curved example
+uses a very slender ring.
+
+66
+00:03:41,341 --> 00:03:46,319
+Stability over time and the behavior of
+a compact device are separate questions.
+
+67
+00:03:47,766 --> 00:03:50,974
+Where would you look for a mistake?
+Search for division of labor.
+
+68
+00:03:51,082 --> 00:03:54,625
+Two programs check numerical
+bounds in different ways,
+
+69
+00:03:54,696 --> 00:03:57,818
+using the same underlying
+mathematical estimates.
+
+70
+00:03:57,914 --> 00:04:00,417
+The Lean proof assistant
+checks the fixed-point
+
+71
+00:04:00,427 --> 00:04:02,744
+argument under explicit assumptions.
+
+72
+00:04:02,840 --> 00:04:06,110
+That still leaves the analysis
+connecting the equations
+
+73
+00:04:06,120 --> 00:04:09,118
+to those assumptions
+for readers to examine.
+
+74
+00:04:10,699 --> 00:04:12,669
+To check one result yourself,
+
+75
+00:04:12,679 --> 00:04:16,036
+start with the curved example
+in the public verification kit.
+
+76
+00:04:16,145 --> 00:04:20,318
+Run the replay, then find the
+two helical modes in the output.
+
+77
+00:04:20,452 --> 00:04:24,415
+For each one, subtract its error
+bound from its starting amplitude.
+
+78
+00:04:24,511 --> 00:04:27,174
+If you find a discrepancy,
+share the input,
+
+79
+00:04:27,184 --> 00:04:30,071
+the exact step, and what
+you expected to see.

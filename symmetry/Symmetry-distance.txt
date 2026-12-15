@@ -1,0 +1,162 @@
+How far is the interface from every profile with continuous angular symmetry?
+A calculation from Patrick Iben’s three sharp-boundary MHD examples
+15 December 2026
+
+The release contains more information than a yes-or-no test of symmetry.
+For the toroidal example the exact interface differs from every continuously
+symmetric comparison profile by at least 0.00009880045883 somewhere in
+log-radius. The paper bounds the pointwise error of its computed profile
+by 0.00000000885. The separation exceeds 11,000 such error bounds.
+
+This is a separate consequence of the stated theorems. It uses the fixed
+coordinates, wall data, mean convention, physical period and function spaces
+of the paper. There is no new field solve and no change to the manuscript.
+
+Quantity being measured
+
+Write eta for the exact log of the radius relative to r1 = 1 in the
+paper's angles x = (theta, phi), both taken modulo 2 pi. In the shell phi
+is the field-period angle. Work with real continuous functions on this torus.
+Let S contain all g admitting a nonzero v with g(x+tv)=g(x) for all x and
+all real t. This allows arbitrary offsets, phases and harmonic content.
+S includes constants. It imposes no force balance or parity condition on g.
+Set D = inf over g in S of max over x of |eta(x)-g(x)|.
+
+                              Lower D            Upper D           Best variable
+Cylinder, epsilon 0.0001     0.00001743431788   0.00001745353017  2 theta + phi
+Cylinder, epsilon 0.0002     0.00003484040104   0.00003493531314  2 theta + phi
+Shell,    epsilon 0.0001     0.00009880045883   0.00009891559348  theta
+
+The best variable gives the direction of the entire class that attains the
+infimum. There need not be a unique optimizing function. Distances use the
+maximum error at the same angles. They do not optimize over a change of
+coordinates, Euclidean rigid motions or flux relabeling. They are dimensionless.
+The ratios below compare bounds, not runtime, physical stability, proximity
+to a reactor or the accuracy of any other code.
+
+Inputs and conventions
+
+The two existence theorems fix an even real cosine series with one term per
+frequency pair {k,-k}. Each coefficient is the amplitude of a cosine. The
+energy radius r and reference coercivity floor c imply the pointwise error
+
+    ||eta - trial||_infinity <= (2/3)^(3/2) r / c <= e.
+
+Indeed the error has zero mean, omega >= 3/2 off the constant mode, and
+the sum of omega^(3/2) times the absolute error coefficients is at most r/c.
+This uses the paper's small existence radius. The sometimes larger radius
+for uniqueness is a different number.
+
+Example     r           c            e              Conservative D/e
+First       2e-11       0.040558     2.69e-10       > 64,800
+Second      7.5e-10     0.040558     1.01e-8        > 3,440
+Shell       7e-10       0.043066     8.85e-9        > 11,160
+
+Proof using the archived profiles
+
+Write X=2 theta+phi and Y=-3 theta+2 phi. Keep the terms
+
+    F = A cos X + B cos Y                            (cylinders)
+    F = T cos theta + A cos X + B cos Y              (shell).
+
+A and B are the positive amplitudes at (2,1) and (-3,2). T is the shell
+coefficient at (1,0). Let delta be e plus the sum of absolute values of
+ALL discarded cosine coefficients from the matching witness. This gives
+||eta-F||_infinity <= delta. Distance to any fixed comparison set is
+1-Lipschitz in this norm, by the triangle inequality in both directions.
+
+On a cylinder, if v changes X, average along the circle in direction (1,-2)
+at fixed X. This removes cos Y since Y changes at rate -7. The average of g
+is constant since the average depends only on X and is invariant under every
+shift induced by tv. Averaging contracts the uniform norm. Comparing a
+constant with A cos X costs at least A. If instead v leaves X fixed, g
+is a function of X and Y sweeps the full circle at fixed X. The smallest
+possible uniform error for F then equals B, attained by A cos X.
+In both examples B+delta < A-delta. Thus D is in [B-delta,B+delta] and
+every minimizer depends only on X.
+
+In the shell, when v changes theta, averaging over phi leaves T cos theta
+from F and a constant from g. The cost is at least T. For the remaining
+possibility g depends only on theta. At each theta the best constant is
+the midpoint of the maximum and minimum over phi. These extrema vary
+continuously by uniform continuity on the compact torus. The best uniform
+error is therefore the maximum, over theta, of half the range along phi.
+
+Compare phi=p+d and phi=p-d. Half the absolute difference of F is
+
+    |A sin(2 theta+p) sin d + B sin(-3 theta+2p) sin(2d)|.
+
+The two phases can be chosen independently because the map of the torus
+with integer rows (2,1) and (-3,2) has nonzero determinant 7 and is onto.
+The maximum over theta,p is A |sin d| + B |sin(2d)|. With c0=|cos d|,
+the maximum over d becomes
+
+    M = max for 0 <= c0 <= 1 of (A+2 B c0) sqrt(1-c0^2).
+
+Its unique interior maximum solves 2B-A c0-4B c0^2=0. The derivative
+changes from positive to negative there. The checker brackets that root
+by 96 rational bisections and bounds the square root using integer squares.
+It checks M+delta < T-delta. Hence D lies in [M-delta,M+delta], and
+the best continuous symmetry is independence of phi. The fiber midpoint
+construction also works for eta itself, proving attainment in every case.
+
+Second proof of the size of the separation, from the paper alone
+
+Take the printed weighted remainder W for each case and bound its uniform
+norm by 0.55 W, since (2/3)^3 < 0.55^2. Use delta2 = e + 0.55 W, adding
+the absolute (1,1) amplitude for the shell because the paper retains that
+fourth leading term. This argument uses no witness file.
+
+For a cylinder, if the symmetry changes X, take two points on an orbit
+with X=0 and X=pi. Half their difference in F is at least A-B. Otherwise
+use (0,0) and (-pi/7,2pi/7), which have the same X but opposite cos Y.
+This gives the lower bound min(A-B,B)-delta2.
+
+For a shell, if the symmetry changes theta, take points on an orbit
+with theta=0 and theta=pi, giving a lower bound T-A-B-delta2.
+Otherwise use theta=pi/14, p=5pi/14 and phi=p±d with cos d=3/10.
+Both midpoint phases equal pi/2. The lower bound is
+
+    (A+0.6 B) sqrt(0.91) - delta2.
+
+Take the smaller of the two bounds. For each such pair g has equal values,
+so at least one error is at least half the difference of the true values.
+Using sqrt(0.91)>0.9539 already proves a gap exceeding 11,000 e in the shell.
+The resulting lower bounds in order exceed 0.000017377105, 0.000034612657
+and 0.000098667125. The second calculation shares the original theorems
+with the first and checks the main conclusion independently of its optimizer.
+
+Reproduction
+
+Use Python 3.10 or later with its standard library from the repository root. The two calculations read no cached numerical results.
+
+    python3 -IBS symmetry/distance.py public_kit
+    python3 -IBS symmetry/two_points.py paper/main.tex
+
+The first script can also take the matching stellarator_cap_kit_v1.1.tar.gz archive. It checks
+each witness hash, wall parameters, counts and frequency representatives.
+Expected outputs are in symmetry/distances.txt and symmetry/second-check.txt. Six deliberately incorrect
+witness inputs were rejected. Both scripts were rerun in an empty directory
+containing just copies of the scripts and their inputs.
+
+The kit and article are pinned to the following public sources.
+
+    https://doi.org/10.5281/zenodo.24992541
+    https://github.com/patrickiben/stellarator-mhd-cap/tree/8853f600ea90381510005593262b6d6441015c68
+    https://github.com/patrickiben/stellarator-mhd-cap/blob/8853f600ea90381510005593262b6d6441015c68/paper/main.tex#L155-L188
+
+The v1.1 archive is 309,438 bytes. Its SHA-256 is
+ee532f091f8c3af7bb8fa8c597ba7a66257e90c88cc6f8a9a4854de50409eef1.
+All 48 kit files matched GitHub byte for byte. The 45 hashes in the manifest
+were checked. The other three files are the manifest, release notes and
+archived replay log.
+
+Scope
+
+The numerical interval here depends on the analytic proof and parameters
+of the paper. This calculation uses the three named certified witnesses
+and excludes the additional uncertified trial. It does not rerun the
+underlying existence proof, replace its analytic hypotheses with Lean
+proofs or establish historical priority. No new theorem about stability
+or practical machine geometry follows. The comparison concerns how much
+shape information the existing existence theorem resolves.

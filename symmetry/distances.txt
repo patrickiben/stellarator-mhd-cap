@@ -1,0 +1,9 @@
+straight_1e4 best variable 2 theta + phi distance 0.00001743431788 0.00001745353017 other directions >= 0.00009593970459 ratio floor 64811 residual <= 0.00000000960614
+straight_2e4 best variable 2 theta + phi distance 0.00003484040104 0.00003493531314 other directions >= 0.00019185117177 ratio floor 3449 residual <= 0.00000004745605
+curved_1e4 best variable theta distance 0.00009880045883 0.00009891559348 other directions >= 0.00021357184438 ratio floor 11163 residual <= 0.00000005756733
+Rejected absent 'scratch/witness_curved_1e4.txt'
+Rejected truncated list index out of range
+Rejected wrong wall configuration
+Rejected changed constant wrong input bytes
+Rejected duplicate mode duplicate or wrong frequency
+Rejected half amplitude wrong input bytes

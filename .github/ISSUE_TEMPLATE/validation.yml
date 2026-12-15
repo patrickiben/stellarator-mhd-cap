@@ -1,0 +1,49 @@
+name: Independent validation
+description: Report a successful replay, solver comparison, derivation, discrepancy or inconclusive check.
+title: "[Validation] "
+body:
+  - type: dropdown
+    id: method
+    attributes:
+      label: What did you do?
+      options:
+        - Reran the published scripts
+        - Regenerated trial data
+        - Used a separate numerical solver
+        - Derived a mathematical estimate
+        - Checked the Lean hypotheses
+        - Checked the symmetry calculation
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: finding
+    attributes:
+      label: Outcome
+      options:
+        - Agreement within stated precision
+        - Discrepancy
+        - Inconclusive
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Commit or DOI and case
+      placeholder: Which version and which geometry?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: First quantity or inequality checked
+      description: Include expected and observed values, precision, and any uncertainty.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can others reproduce your check?
+      description: Include the derivation or minimal commands, conventions, environment and exit status if relevant. Remove personal information from logs.
+    validations:
+      required: true

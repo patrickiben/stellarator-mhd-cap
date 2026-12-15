@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://patrickiben.github.io/stellarator-mhd-cap/sitemap.xml

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Cite the preprint for the scientific result and the archived kit for the numerical verification."
+type: software
+title: "Stellarator MHD equilibrium explorer and verification resources"
+authors:
+  - family-names: "Iben"
+    given-names: "Patrick"
+repository-code: "https://github.com/patrickiben/stellarator-mhd-cap"
+url: "https://patrickiben.github.io/stellarator-mhd-cap/"
+license: MIT
+date-released: 2026-12-15
+keywords:
+  - magnetohydrodynamics
+  - stellarator
+  - free boundary
+  - computer-assisted proof
+  - interval arithmetic
+preferred-citation:
+  type: unpublished
+  title: "Computer-Assisted Existence and Local Uniqueness of Explicit Three-Dimensional Sharp-Boundary MHD Equilibria"
+  authors:
+    - family-names: "Iben"
+      given-names: "Patrick"
+  year: 2026
+  url: "https://patrickiben.github.io/stellarator-mhd-cap/paper/main.pdf"
+  notes: "Research preprint dated December 14, 2026. The verification kit is available separately at https://doi.org/10.5281/zenodo.24992541."
