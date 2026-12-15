@@ -1,0 +1,96 @@
+name: Replay stellarator proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public_kit/**'
+      - '.github/workflows/replay.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: Python, MPFR and Lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Bind this commit to the published v1.1 kit
+        working-directory: public_kit
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD:public_kit)" = b0dda2e44a902ecf7cc2cb8b2443322dce0e3b19
+          echo '32f4fe8d900753be665a3239bac07e96536fef2b5c66a489e1b3c83eb50334c6  MANIFEST.sha256' | sha256sum -c -
+          sha256sum -c MANIFEST.sha256
+          test "$(cat lean4/lean-toolchain)" = leanprover/lean4:v4.35.0
+
+      - name: Install native dependencies and the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libmpfr-dev libgmp-dev zstd
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst
+          echo '7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  lean.tar.zst' | sha256sum -c -
+          mkdir toolchain
+          tar --zstd -xf lean.tar.zst -C toolchain --strip-components=1
+          echo "$RUNNER_TEMP/toolchain/bin" >> "$GITHUB_PATH"
+
+      - name: Recompute the certificates and rebuild the Lean deductions
+        working-directory: public_kit
+        env:
+          PYTHONUNBUFFERED: '1'
+          CC: /usr/bin/clang
+        run: |
+          set -euo pipefail
+          export LAKE_BIN="$RUNNER_TEMP/toolchain/bin/lake"
+          uname -ms
+          python3 --version
+          "$CC" --version
+          dpkg-query -W libgmp-dev libmpfr-dev
+          "$LAKE_BIN" --version
+          time bash ./replay_all.sh 2>&1 | tee "$RUNNER_TEMP/replay.log"
+          sha256sum -c --quiet MANIFEST.sha256
+
+      - name: Check the order and coverage of this run
+        run: |
+          set -euo pipefail
+          python3 -IB - "$RUNNER_TEMP/replay.log" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
+          names = ["straight_1e4", "straight_2e4", "curved_1e4"]
+          expected = []
+          for track in ["Rational", "mpfr_cmp_q"]:
+              for name, count in zip(names, [9, 9, 13]):
+                  expected.append(f"Witness: scratch/witness_{name}.txt")
+                  expected.append(f"[NK-6] Lean 4 Cross-Track Exact {track} Gates: ALL {count} GATES PASSED!")
+          observed = [s.strip() for s in lines if s.strip().startswith(("Witness:", "[NK-6]"))]
+          if observed != expected:
+              sys.exit(f"Unexpected sequence of witnesses or gates: {observed!r}")
+          entry = Path("public_kit/lean4/StellaratorProof.lean").read_text(encoding="utf-8")
+          required = re.findall(r"^#print axioms (\S+)", entry, re.MULTILINE)
+          checked = re.findall(r"'([^']+)' depends on axioms:", "\n".join(lines))
+          if len(set(required)) != 30 or sorted(checked) != sorted(required):
+              sys.exit("The Lean theorem inventory differs from the requested checks.")
+          print("Each numerical implementation passed 9 + 9 + 13 gates. All 30 Lean axiom reports are present.")
+          PY
+          {
+            printf 'Commit `%s`\n' "$GITHUB_SHA"
+            echo
+            echo "Both numerical implementations checked all three archived cases. Lake rebuilt the Lean proofs."
+            echo "This run reuses the published trial profiles. It does not regenerate them or verify the analytic premises."
+          } >> "$GITHUB_STEP_SUMMARY"
