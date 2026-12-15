@@ -1,16 +1,22 @@
 # Where does the plasma end?
 
+Can two ripples in a plasma boundary both be real, or could one be numerical error? Explore the surfaces and check the proof.
+
+**[YouTube tutorial](https://youtu.be/GJ5-mfIPD3U)** · **[Educational companion (PDF)](https://github.com/patrickiben/stellarator-mhd-cap/blob/main/education/teaching/Stellarator_JMP_Companion.pdf)** · [Interactive demo](https://patrickiben.github.io/stellarator-mhd-cap/) · [Chapters and transcript](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html)
+
+<a href="https://youtu.be/GJ5-mfIPD3U"><img src="https://raw.githubusercontent.com/patrickiben/stellarator-mhd-cap/main/media/tutorial.png" width="448" alt="Watch Can a Plasma Edge Keep Two Ripples? A Stellarator Proof You Can Check"></a>
+
 **Three explicit 3D equilibria with rigorous error bounds** · Patrick Iben · December 2026
 
-[**Explore the surfaces**](https://patrickiben.github.io/stellarator-mhd-cap/) · [YouTube tutorial · 4:31](https://youtu.be/GJ5-mfIPD3U) · [Interactive transcript](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html) · [Read the 57-page paper](paper/main.pdf) · [Run the proof](REPRODUCE.md) · [Try an independent test](VALIDATE.md) · [Offline package](https://github.com/patrickiben/stellarator-mhd-cap/releases/download/open-v1.0.0/stellarator-open.zip) · [Archived verification kit](https://zenodo.org/records/24992541)
-
-[![Illustration of a magnified Fourier trial profile with a gold cross-section. Open the interactive explorer.](media/preview.png)](https://patrickiben.github.io/stellarator-mhd-cap/)
+[Read the 57-page paper](paper/main.pdf) · [Run the proof](REPRODUCE.md) · [Try an independent test](VALIDATE.md) · [Offline package](https://github.com/patrickiben/stellarator-mhd-cap/releases/download/open-v1.0.0/stellarator-open.zip) · [Archived verification kit](https://zenodo.org/records/24992541)
 
 A conducting wall has two helical ripples. Inside, a thin current sheet separates plasma from vacuum. **Where can that sheet sit so pressure and magnetic forces balance everywhere?**
 
 A small-perturbation argument can tell us that a solution exists for sufficiently weak ripples. This paper gives three specific walls, a finite formula for each candidate surface, and a rigorous bound on how far an exact solution can be from it. In each specified neighborhood there is exactly one solution in the prescribed symmetry, period and mean class.
 
 **Why this matters.** A plot alone cannot distinguish a genuinely three-dimensional feature from numerical error. The proof shows that two independent waves in each surface survive the error bounds. They cannot both come from a profile that depends on a single helical angle. This gives other solvers a quantitative test on a problem whose boundary is itself unknown.
+
+[![Illustration of a magnified Fourier trial profile with a gold cross-section. Open the interactive explorer.](media/preview.png)](https://patrickiben.github.io/stellarator-mhd-cap/)
 
 ## What the bounds say
 
@@ -63,8 +69,6 @@ That test compares constants and six strict inequalities. To check where the num
 [Compare the two Mac replays](reproduction/mac-arm64-2026-12-15/README.md), one with archived profiles and one generated from source. The logs include a deliberately corrupted input that fails. These are author-side checks. Independent mathematical validation remains welcome.
 
 ## Learn or teach it
-
-[![Watch the four-minute tutorial on two ripples in a stellarator equilibrium](media/tutorial.png)](https://youtu.be/GJ5-mfIPD3U)
 
 [Watch on YouTube](https://youtu.be/GJ5-mfIPD3U) · [Jump to any scene](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html) · [English captions](tutorial/Stellarator_YouTube_Tutorial.srt) · [Download MP4](https://raw.githubusercontent.com/patrickiben/stellarator-mhd-cap/main/tutorial/Stellarator_YouTube_Tutorial.mp4)
 
