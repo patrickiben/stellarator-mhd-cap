@@ -13,7 +13,7 @@ This repository contains the [57-page *Journal of Mathematical Physics* (JMP) pr
 
 ## Multimodal Teaching & Study Suite (`education/teaching/`)
 
-Locked to the frozen 57-page manuscript (`paper/main.tex`, SHA-256 `e46864a1d15ba555...`):
+Locked to the frozen 57-page manuscript (`paper/main.tex`, SHA-256 `7e807f0c85ba4036...`):
 
 | Format | Artifact | What It Is |
 | :--- | :--- | :--- |
@@ -108,8 +108,8 @@ The manuscript and teaching-suite hashes are for the 57-page JMP prepared editio
 
 | Artifact | SHA-256 |
 | :--- | :--- |
-| `paper/main.pdf` | `f4c8795fcbd8b169e0746a2971c6df47d47c9d34e6669de5a5e1c1cb2fada1b3` |
-| `paper/main.tex` | `e46864a1d15ba555fcff563b5c3996e4645f1ba7429475bf349b23819bac617a` |
+| `paper/main.pdf` | `5e79588da7faf2643f97c0cfdddc3c495832bb89491e88b7864a96f6ba886fe7` |
+| `paper/main.tex` | `7e807f0c85ba4036c0669e21ea6e776aa1e097e8cba9a20c05bdf53e51b64c4e` |
 | `paper/PROPOSED_JMP_references.bib` | `6a181fc75fb47f6dfc37ce7ef43953cc3a03c75a256fa78452a571ffc41dcfa2` |
 | `paper/main.bbl` | `e1988111701c806a00cd403b7c3837afe42f7e6edf3679320c3580e659995787` |
 | `education/teaching/Stellarator_JMP_One_Pager.pdf` | `ace116dbe3136215be0c5a38cba1e548564f596c842e9ee79c1113960a07e9bd` |
