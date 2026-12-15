@@ -1,0 +1,18 @@
+================================================================================
+  CERTIFYING: Deliberate single-digit error in the first straight trial
+  Witness: changed.txt
+================================================================================
+  [NK-1] Global coercivity (314 modes <= 10 + tail, Wronskian PASS): c_min >= 0.040558  (C_inv_tail <= 11.94)
+  [NK-2] 3D Continuum PDE Residual (ZERO point sampling!):
+         q_glob=(0.0725, 0.0338), ||L0 h||=(2.11e-05, 2.02e-05)
+         A_+ res=(bulk 3.97e-08, int 3.50e-05, wall 2.76e-08) => ||dphi_+||_B0 <= 2.21e-04
+         A_- res=(bulk 2.25e-09, int 1.76e-05, core 5.01e-10) => ||dphi_-||_B0 <= 3.05e-05
+         ==> Surface residual delta_0 = ||F(tilde_eta)||_{1/2} <= 2.216e-03
+         [tail diag A+] psi_out=6.8970e-02 (t1=3.727e-02 t2=2.299e-02 t3=8.717e-03) | psi_glob=1.671e-01 (t1=1.67e-01 t2=1.88e-04 t3=6.93e-06)
+         [tail diag A-] psi_out=3.6601e-02 (t1=1.297e-02 t2=1.554e-02 t3=8.105e-03) | psi_glob=1.645e-02 (t1=1.61e-02 t2=3.90e-04 t3=2.00e-06)
+         [tail diag sum] DQ_p=1.6999, DQ_m=0.3476, surf=0.0187, dev_psi=1.467e-03, invD-1=1.785e-07, dD=0.0010 => tot=2.06841
+  [NK-3] 3-Tier Exhaustive Contraction on Z^2\{(0,0)} (ZERO magic numbers!):
+         Tier 1 (infinite tail k0 >= 10):           kappa_tail <= 2.06841
+         Tier 2 (268 modes, per-mode Bochner):       kappa_t2   <= 0.64618
+         Tier 3 (40 modes, exact all-orders BVP):   kappa_t3   <= 2.59708  (worst (-3,1))
+         ==> GLOBAL LINEARIZED CONTRACTION kappa_0 <= 2.59708 < 1

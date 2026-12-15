@@ -8,6 +8,10 @@ For a first look, [check for Linux runs](https://github.com/patrickiben/stellara
 | Can I recreate the numerical inputs? | [Regenerate the trial profiles](#regenerate-the-trial-profiles) with NumPy. |
 | Do the bounds imply an equilibrium? | [Inspect the analytic assumptions](#inspect-the-analytic-assumptions) and try to falsify a specific step. |
 
+[Two recorded Mac runs](reproduction/mac-arm64-2026-12-15/README.md) show the expected outputs and a failed control. [The Linux replay](https://github.com/patrickiben/stellarator-mhd-cap/actions/runs/49499425064) used the archived trials.
+
+**Using the offline archive?** Open START_HERE.html and keep the folders together. For the proof, work from a disposable copy of the extracted root. Skip the Git commands in the shell blocks below and verify the release checksum first. The manifest checks, toolchain and replay commands are the same.
+
 ## Run all three tracks
 
 Start in an empty working directory. Use Bash on Linux or macOS. Install Git, Python 3 (3.12 or newer recommended), a C11 compiler, GMP and MPFR development files, and [Elan](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/). The main replay uses the Python standard library. It needs neither NumPy nor Mathlib.
@@ -45,11 +49,15 @@ For the full replay, stay at the repository root. The block creates a fresh log 
   fi
   echo '32f4fe8d900753be665a3239bac07e96536fef2b5c66a489e1b3c83eb50334c6  MANIFEST.sha256' | "${check[@]}" -
   "${check[@]}" MANIFEST.sha256
-  PYTHONUNBUFFERED=1 bash ./replay_all.sh 2>&1 | tee "$run_dir/replay.log"
+  status=0
+  PYTHONUNBUFFERED=1 bash ./replay_all.sh 2>&1 | tee "$run_dir/replay.log" || status=$?
+  python3 -IB ../tools/check_replay.py "$run_dir/replay.log" --status "$status" --selftest
 )
 ```
 
 The Git tree and manifest above identify the v1.1 kit from [commit 8853f60](https://github.com/patrickiben/stellarator-mhd-cap/tree/8853f600ea90381510005593262b6d6441015c68/public_kit). The [Zenodo deposit](https://doi.org/10.5281/zenodo.24992541) preserves the kit. The helper and workflow live outside it.
+
+**A misleading line on failed inputs.** The frozen Python and MPFR programs append a literal “< 1” to the NK-3 message before checking the comparison. A deliberately changed profile produced the contradictory text “2.59708 < 1” and correctly failed with exit 2. Discard failed runs even if that line looks favorable.
 
 **What success looks like.** Require a zero exit status, both manifest checks at 45/45 and the final `ALL 3 TRACKS REPLAYED AND VERIFIED CLEANLY` line in your new log. The two numerical implementations share the trial profiles and analytic estimates. For each track, look for the following counts at `[NK-6]`.
 
@@ -60,6 +68,8 @@ The Git tree and manifest above identify the v1.1 kit from [commit 8853f60](http
 | `witness_curved_1e4.txt` | Curved shell, ε = κ = 0.0001 | 13 | 13 |
 
 The [Linux workflow](.github/workflows/replay.yml) also checks case order and all 30 named Lean axiom reports. To run it on a fork, enable Actions and choose **Replay stellarator proof → Run workflow**.
+
+The [coverage check](tools/check_replay.py) requires the process status, a complete transcript and both sets of named comparisons. It also tests nine deliberately corrupted inputs. It cannot authenticate an arbitrary transcript. The [constant comparison](tools/check_constants.py) parses the three sources and recomputes the six rational inequalities without executing any kit code.
 
 ## Regenerate the trial profiles
 

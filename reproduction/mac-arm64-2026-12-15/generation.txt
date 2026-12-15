@@ -1,0 +1,4 @@
+Wrote scratch/witness_straight_1e4.txt: eps=1/10000, kappa=0, shell=0 | res=9.08e-17, dp=0.125000, modes(eta=12, hp=12, phip=12, phim=12)
+Wrote scratch/witness_straight_2e4.txt: eps=1/5000, kappa=0, shell=0 | res=1.48e-16, dp=0.125000, modes(eta=12, hp=12, phip=12, phim=12)
+Wrote scratch/witness_curved_1e4.txt: eps=1/10000, kappa=1/10000, shell=1 | res=1.04e-16, dp=0.125000, modes(eta=30, hp=30, phip=31, phim=29)
+Wrote scratch/witness_curved_eps1e4_kap2e4_uncertified.txt: eps=1/10000, kappa=1/5000, shell=1 | res=1.04e-16, dp=0.125000, modes(eta=31, hp=31, phip=31, phim=29)

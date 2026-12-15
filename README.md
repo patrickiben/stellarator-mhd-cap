@@ -2,7 +2,7 @@
 
 **Three explicit 3D equilibria with rigorous error bounds** · Patrick Iben · December 2026
 
-[**Explore the surfaces**](https://patrickiben.github.io/stellarator-mhd-cap/) · [Watch with an interactive transcript](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html) · [Read the 57-page paper](paper/main.pdf) · [Run the proof](REPRODUCE.md) · [Try an independent test](VALIDATE.md) · [Download the archived kit](https://zenodo.org/records/24992541)
+[**Explore the surfaces**](https://patrickiben.github.io/stellarator-mhd-cap/) · [YouTube tutorial · 4:31](https://youtu.be/GJ5-mfIPD3U) · [Interactive transcript](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html) · [Read the 57-page paper](paper/main.pdf) · [Run the proof](REPRODUCE.md) · [Try an independent test](VALIDATE.md) · [Download the archived kit](https://zenodo.org/records/24992541)
 
 [![Illustration of a magnified Fourier trial profile with a gold cross-section. Open the interactive explorer.](media/preview.png)](https://patrickiben.github.io/stellarator-mhd-cap/)
 
@@ -41,13 +41,35 @@ python3 -IBS symmetry/two_points.py paper/main.tex
 
 [![Linux replay](https://github.com/patrickiben/stellarator-mhd-cap/actions/workflows/replay.yml/badge.svg)](https://github.com/patrickiben/stellarator-mhd-cap/actions/workflows/replay.yml)
 
+[See the completed Linux run](https://github.com/patrickiben/stellarator-mhd-cap/actions/runs/49499425064) for the unchanged v1.1 proof kit. Check the 31 shared constants in the Python, C and Lean sources with this quick test from the project root.
+
+    python3 -IB tools/check_constants.py public_kit
+
+That test compares constants and six strict inequalities. To check where the numbers come from, use the full replay.
+
 1. [Recreate the input profiles or use the archived originals](REPRODUCE.md). Compare the exact bytes before running the certificates.
 2. Recompute the inequalities with 256-bit dyadic Python and 192-bit C/MPFR. Each checks 9 + 9 + 13 inequalities. Both rely on the same analytic estimates.
 3. Rebuild the Lean 4 deductions. Lean proves the contraction implications under explicit hypotheses. It does not read the numerical logs or formalize the whole continuum argument.
 
 **Independent checks are welcome.** [Choose a specific question](VALIDATE.md), including an independent solver comparison or the high-frequency tail estimate. [Report a match, a discrepancy or an inconclusive test](https://github.com/patrickiben/stellarator-mhd-cap/issues/new?template=validation.yml). A useful report identifies the exact input and the first quantity you checked.
 
+[Compare the two Mac replays](reproduction/mac-arm64-2026-12-15/README.md), one with archived profiles and one generated from source. The logs include a deliberately corrupted input that fails. These are author-side checks. Independent mathematical validation remains welcome.
+
 ## Learn or teach it
+
+[![Watch the four-minute tutorial on two ripples in a stellarator equilibrium](media/tutorial.png)](https://youtu.be/GJ5-mfIPD3U)
+
+[Watch on YouTube](https://youtu.be/GJ5-mfIPD3U) · [Jump to any scene](https://patrickiben.github.io/stellarator-mhd-cap/tutorial/transcript.html) · [English captions](tutorial/Stellarator_YouTube_Tutorial.srt) · [Download MP4](https://raw.githubusercontent.com/patrickiben/stellarator-mhd-cap/main/tutorial/Stellarator_YouTube_Tutorial.mp4)
+
+| Start | What to look for |
+| --- | --- |
+| [0:00](https://youtu.be/GJ5-mfIPD3U?t=0) | Why two ripples matter |
+| [0:56](https://youtu.be/GJ5-mfIPD3U?t=56) | How small a neighborhood can you prove contains the solution? |
+| [2:10](https://youtu.be/GJ5-mfIPD3U?t=130) | Why the starting shape matters |
+| [2:47](https://youtu.be/GJ5-mfIPD3U?t=167) | What survives in the curved shell |
+| [3:08](https://youtu.be/GJ5-mfIPD3U?t=188) | Why changing the period changes the test |
+| [3:47](https://youtu.be/GJ5-mfIPD3U?t=227) | How to check one finding |
+
 
 - [Open the teaching lab](https://patrickiben.github.io/stellarator-mhd-cap/education/teaching/Stellarator_JMP_Interactive_Lab.html) to change a Fourier mode, test a contraction radius and try the quiz. The lab’s sliders use rounded examples. Use the proof kit for certification.
 - [One-page overview](education/teaching/Stellarator_JMP_One_Pager.pdf) · [Seminar slides](education/teaching/Stellarator_JMP_Slides.pdf) · [Study guide](education/teaching/Stellarator_JMP_Study_Guide.pdf) ([text](education/teaching/Stellarator_JMP_Study_Guide.md))

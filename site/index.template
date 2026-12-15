@@ -69,13 +69,13 @@ cd stellarator-mhd-cap
 python3 -IBS symmetry/distance.py public_kit
 python3 -IBS symmetry/two_points.py paper/main.tex</pre></div>
 <p id="copyinfo" role="status"></p><a href="symmetry/distances.txt">Compare expected output ↗</a>
-</div><div><h3>Check the proof</h3><p>Two implementations use different arithmetic to check 31 inequalities each. Lean checks the contraction argument under stated hypotheses. The analytic estimates remain part of the mathematical proof.</p>
+</div><div><h3>Check the proof</h3><a href="https://github.com/patrickiben/stellarator-mhd-cap/actions/runs/49499425064">See the Linux replay for v1.1 ↗</a><p>Two implementations use different arithmetic to check 31 inequalities each. Lean checks the contraction argument under stated hypotheses. The analytic estimates remain part of the mathematical proof.</p>
 <p><a href="https://github.com/patrickiben/stellarator-mhd-cap/blob/main/REPRODUCE.md">Full replay instructions</a> · <a href="https://doi.org/10.5281/zenodo.24992541">Archived kit</a> · <a href="https://github.com/patrickiben/stellarator-mhd-cap/actions/workflows/replay.yml">Linux runs</a></p>
 <p><a href="https://github.com/patrickiben/stellarator-mhd-cap/blob/main/VALIDATE.md">Choose an independent test</a> of a bound, the boundary conditions or a solver. Both confirmations and counterexamples are welcome.</p>
 <a id="review" href="https://github.com/patrickiben/stellarator-mhd-cap/issues/new?template=validation.yml" class="button">Report an independent check ↗</a></div></div>
 <details class="method"><summary>What the proof establishes</summary><p>For each of the three specified walls the proof locates a locally unique equilibrium inside a particular ball in a weighted norm. The normalized pressure jump is at least 0.124998. The analysis leaves global uniqueness, dynamical stability and practical reactor performance open. The curved example has an inner conductor, aspect ratio 10,000 and 5,000 field periods.</p></details>
 </section>
-<section id="learn" class="tint"><div class="wrap band"><h2>Learn the argument</h2>
+<section id="learn" class="tint"><div class="wrap band"><h2>Learn the argument</h2><p>Watch the walkthrough or jump to any of its 14 scenes in the interactive transcript.</p>
 <div class="two"><div>@@WATCH@@<h3>Try the teaching lab</h3><p>Change a mode, test a contraction radius, find the corresponding passage, then quiz yourself. The sliders use rounded values for teaching.</p>
 <a class="button" href="education/teaching/Stellarator_JMP_Interactive_Lab.html">Open the interactive lab ↗</a></div>
 <div><h3>Read at your own pace</h3>

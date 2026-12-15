@@ -19,6 +19,8 @@ The two real cosine amplitudes should fall in the following windows **for the so
 
 Report the resolutions, convergence trace, phase convention, constraint residuals and your numerical uncertainty. An overlap supports consistency. A miss calls for checking these quantities and the solution branch first. A floating-point solve alone cannot establish or refute the continuum proof.
 
+For a first comparison, the exact input rows for [A](public_kit/scratch/witness_straight_1e4.txt), [B](public_kit/scratch/witness_straight_2e4.txt) and the [shell](public_kit/scratch/witness_curved_1e4.txt) are also available individually. The interactive explorer exports the cosine coefficients as CSV.
+
 ## 2. Can a high-frequency mode escape the tail estimate?
 
 Independently derive the frequency split and the interaction bound starting at the [three-tier estimate](paper/main.tex#L780-L788). Test the boundary modes at 10, including both signs. Track the weight, the direction of rounding and the shift of the output frequency. Compare the [dyadic implementation](public_kit/exact_rational/dyadic_sf_field.py) with [the MPFR predicate](public_kit/mpfr/tiers12_iv.h#L24-L33).

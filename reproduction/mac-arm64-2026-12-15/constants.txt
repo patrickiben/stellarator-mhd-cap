@@ -1,0 +1,4 @@
+Case 1a   9 matching constants   r=1/50000000000   T/r=212613/250000   K_lip=85063/125000
+Case 1b   9 matching constants   r=3/4000000000   T/r=79367/80000   K_lip=7359/8000
+Case 2   13 matching constants   r=7/10000000000   T/r=690001/700000   K_lip=47243/50000
+All 31 rational constants match. All six strict inequalities hold.

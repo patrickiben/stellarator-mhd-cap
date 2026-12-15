@@ -1,0 +1,28 @@
+================================================================================
+  CERTIFYING: Positive control on the first straight trial
+  Witness: original.txt
+================================================================================
+  [NK-1] Global coercivity (314 modes <= 10 + tail, Wronskian PASS): c_min >= 0.040558  (C_inv_tail <= 11.94)
+  [NK-2] 3D Continuum PDE Residual (ZERO point sampling!):
+         q_glob=(0.0730, 0.0365), ||L0 h||=(1.03e-15, 3.24e-16)
+         A_+ res=(bulk 3.55e-14, int 5.78e-15, wall 3.48e-14) => ||dphi_+||_B0 <= 3.83e-13
+         A_- res=(bulk 1.30e-15, int 2.64e-15, core 1.66e-16) => ||dphi_-||_B0 <= 1.76e-14
+         ==> Surface residual delta_0 = ||F(tilde_eta)||_{1/2} <= 3.375e-12
+         [tail diag A+] psi_out=6.9879e-02 (t1=3.727e-02 t2=2.307e-02 t3=9.547e-03) | psi_glob=8.220e-04 (t1=7.69e-04 t2=4.63e-05 t3=7.72e-06)
+         [tail diag A-] psi_out=3.8495e-02 (t1=1.297e-02 t2=1.666e-02 t3=8.878e-03) | psi_glob=8.539e-05 (t1=5.51e-05 t2=2.82e-05 t3=2.23e-06)
+         [tail diag sum] DQ_p=0.2321, DQ_m=0.1319, surf=0.0075, dev_psi=7.047e-05, invD-1=2.103e-07, dD=0.0011 => tot=0.37245
+  [NK-3] 3-Tier Exhaustive Contraction on Z^2\{(0,0)} (ZERO magic numbers!):
+         Tier 1 (infinite tail k0 >= 10):           kappa_tail <= 0.37245
+         Tier 2 (295 modes, per-mode Bochner):       kappa_t2   <= 0.68030
+         Tier 3 (13 modes, exact all-orders BVP):   kappa_t3   <= 0.00574  (worst (-2,1))
+         ==> GLOBAL LINEARIZED CONTRACTION kappa_0 <= 0.68030 < 1
+  [NK-4] Exact First-Principles Banach Closure on B_r(tilde_eta) (ZERO magic numbers!):
+         L_2 <= 5.1454e+06,  L_dp <= 811.31,  ball r_E = 2.1108e-11  (r_32 <= 5.205e-10 <= 1e-5)
+         T_self = 1.7735e-11 < r_E = 2.1108e-11  (ratio <= 0.84021 < 1, PASS!)
+         K_lip  <= 0.680405 < 1  (PASS!)
+  [NK-5] Certified Physics & Genuine 3D Non-Symmetry:
+         Pressure jump Delta_p^* >= 0.12499997 > 0  (PASS!)
+         |eta^* (2,1) helicity-1| >= 9.594930e-05 > 0  (tilde>=9.594931e-05, wE>=4.119470, err<=5.13e-12, PASS!)
+         |eta^* (-3,2) helicity-2| >= 1.744391e-05 > 0  (tilde>=1.744392e-05, wE>=2.263862, err<=9.33e-12, PASS!)
+  ==> THEOREM CERTIFIED IN 192-BIT OUTWARD-ROUNDED MPFR! (elapsed 20.76s)
+

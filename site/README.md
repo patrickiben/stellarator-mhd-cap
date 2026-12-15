@@ -5,7 +5,7 @@ Open [the live page](https://patrickiben.github.io/stellarator-mhd-cap/) or open
 The [builder](build.py) verifies the SHA-256 digests of the three certified trial files and combines the markup, stylesheet, JavaScript and data in a single file. The output path must be new.
 
 ```sh
-python3 -IBS site/build.py generated
+python3 -IBS site/build.py generated --video GJ5-mfIPD3U
 cmp generated/profiles.json symmetry/profiles.json
 cmp generated/index.html index.html
 cmp generated/START_HERE.html START_HERE.html
